@@ -7,10 +7,11 @@ Página para llevar la cuenta de los extreme demons de Geometry Dash que complet
 Necesita [Node.js](https://nodejs.org) 22 o posterior.
 
 ```sh
+cd frontend
 npm install
 npm run dev      # abre la página en http://localhost:5173
 npm test         # pruebas
-npm run build    # versión para publicar, en dist/
+npm run build    # versión para publicar, en frontend/dist/
 ```
 
 ## Datos
@@ -20,7 +21,7 @@ npm run build    # versión para publicar, en dist/
 
 ## Arquitectura
 
-Sigue Clean Architecture: cada capa solo importa de las que están permitidas, y `src/architecture.test.ts` lo comprueba.
+La página está en `frontend/`; las rutas de abajo parten de ahí. Sigue Clean Architecture: cada capa solo importa de las que están permitidas, y `src/architecture.test.ts` lo comprueba.
 
 | Carpeta | Qué contiene | Puede importar de |
 |---|---|---|
@@ -33,12 +34,12 @@ Sigue Clean Architecture: cada capa solo importa de las que están permitidas, y
 
 | Quiero cambiar… | Voy a… |
 |---|---|
-| Dónde entra un nivel nuevo, o cómo se busca el puesto de una fecha | `domain/entries.ts` |
-| Qué pasa al agregar, mover o quitar un nivel | `application/tracker.ts` |
-| El formato de las copias | `application/backup.ts` |
-| Una API que cambió | `infrastructure/httpLevelSource.ts` |
-| Dónde se guarda la lista | `infrastructure/localStorageEntries.ts` |
-| Una columna de la tabla | `ui/components/EntriesTable.tsx` |
-| Colores y tamaños | `ui/styles.css` |
+| Dónde entra un nivel nuevo, o cómo se busca el puesto de una fecha | `src/domain/entries.ts` |
+| Qué pasa al agregar, mover o quitar un nivel | `src/application/tracker.ts` |
+| El formato de las copias | `src/application/backup.ts` |
+| Una API que cambió | `src/infrastructure/httpLevelSource.ts` |
+| Dónde se guarda la lista | `src/infrastructure/localStorageEntries.ts` |
+| Una columna de la tabla | `src/ui/components/EntriesTable.tsx` |
+| Colores y tamaños | `src/ui/styles.css` |
 
 Hecho con React, TypeScript y Vite.
