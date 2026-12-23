@@ -1,0 +1,16 @@
+# Base de datos para desarrollo. Los datos quedan en el volumen "data" aunque se apague.
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: tracker
+      POSTGRES_PASSWORD: tracker # solo desarrollo: el puerto no sale de esta computadora
+      POSTGRES_DB: tracker
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["data:/var/lib/postgresql"]
+    healthcheck:
+      test: pg_isready -U tracker
+      interval: 1s
+      retries: 30
+volumes:
+  data:

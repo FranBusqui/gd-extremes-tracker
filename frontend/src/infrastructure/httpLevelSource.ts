@@ -1,5 +1,6 @@
 import type { LevelSource } from "../application/ports";
 import type { Level } from "../domain/entries";
+import { getJson } from "./http";
 
 const AREDL = "https://api.aredl.net/v2/api/aredl/levels";
 const POINTERCRATE = "https://pointercrate.com/api/v2/demons/listed/";
@@ -18,12 +19,6 @@ interface ApiHistoryEvent {
   position: number | null;
   status: string;
   action_at: string;
-}
-
-async function getJson<T>(url: string): Promise<T> {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${res.status} en ${url}`);
-  return res.json();
 }
 
 const toLevel = (l: ApiLevel): Level =>

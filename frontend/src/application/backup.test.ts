@@ -8,7 +8,7 @@ test("acepta copias válidas, también las anteriores a la fecha y al top", () =
 });
 
 test.each([
-  "{}", "nada", "[null]", '[{"name":""}]', '[{"name":"A","enjoyment":101}]', '[{"name":"A","attempts":"5"}]',
+  "{}", "nada", "[null]", '[{"name":""}]', '[{"name":"A","enjoyment":101}]', '[{"name":"A","attempts":"5"}]', '[{"name":"A","attempts":1.5}]',
   '[{"name":"A","date":"ayer"}]', '[{"name":"A","date":"2026-13-01"}]', '[{"name":"A","topThen":"5"}]',
   '[{"name":"A"},{"name":"a"}]',
 ])("rechaza %s", bad => {

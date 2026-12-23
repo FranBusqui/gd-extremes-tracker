@@ -1,13 +1,29 @@
 import { useState } from "react";
+import type { SaveProblem, Session } from "../application/ports";
+import { AccountBar } from "./components/AccountBar";
 import { AddForm } from "./components/AddForm";
 import { Backup } from "./components/Backup";
 import { EntriesTable } from "./components/EntriesTable";
-import { useEntries, useTracker } from "./TrackerContext";
+import { useEntries, useProblem, useTracker } from "./TrackerContext";
 import { useLists } from "./useLists";
 
-export function App() {
+const PROBLEMS: Record<SaveProblem, string> = {
+  offline: "No pude guardar los últimos cambios. Sigo intentando; no cierres la página.",
+  conflict: "Tu lista cambió en otro dispositivo y cargué esa versión. Revisa si falta tu último cambio.",
+  expired: "Tu sesión venció y los últimos cambios no se guardaron. Usa «Guardar copia» y vuelve a entrar.",
+  rejected: "El servidor no aceptó los últimos cambios. Usa «Guardar copia» y recarga la página.",
+};
+
+interface Props {
+  session: Session;
+  /** Aviso del arranque, si algo no salió bien. */
+  notice: string;
+}
+
+export function App({ session, notice }: Props) {
   const tracker = useTracker();
   const entries = useEntries();
+  const problem = useProblem();
   const [status, setStatus] = useState("Cargando las listas…");
   const lists = useLists(setStatus);
 
@@ -28,6 +44,9 @@ export function App() {
         </div>
         <Backup entries={entries} />
       </header>
+      <AccountBar session={session} lists={lists} setStatus={setStatus} />
+      {notice && <p className="alert">{notice}</p>}
+      <p className="alert" role="alert">{problem && PROBLEMS[problem]}</p>
       <AddForm lists={lists} onDate={recordPositionThen} />
       <p id="status" role="status">{status}</p>
       <EntriesTable entries={entries} lists={lists} onDate={recordPositionThen} />

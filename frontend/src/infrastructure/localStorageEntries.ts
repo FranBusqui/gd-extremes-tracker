@@ -25,6 +25,7 @@ export function createLocalStorageEntries(): EntryRepository {
       entries = next;
       notify();
     },
+    problem: () => null,
     subscribe(listener) {
       listeners.add(listener);
       return () => void listeners.delete(listener);

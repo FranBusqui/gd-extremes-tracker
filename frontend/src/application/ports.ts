@@ -1,11 +1,19 @@
-import type { Entry, Level, PositionChange } from "../domain/entries";
+import type { CompletedLevel, Entry, Level, PositionChange } from "../domain/entries";
 
 // Lo que la aplicación necesita del exterior. infrastructure/ lo implementa.
+
+/**
+ * offline: no hay conexión y se sigue reintentando. conflict: otro dispositivo guardó antes y se cargó su versión.
+ * expired: la sesión venció. rejected: el servidor no aceptó los datos.
+ */
+export type SaveProblem = "offline" | "conflict" | "expired" | "rejected";
 
 export interface EntryRepository {
   get(): Entry[];
   save(entries: Entry[]): void;
-  /** Avisa cuando la lista cambia, también desde otra pestaña. Devuelve cómo desuscribirse. */
+  /** Problema con el último guardado, o null si está todo guardado. */
+  problem(): SaveProblem | null;
+  /** Avisa cuando cambia la lista o el problema, también desde otra pestaña. Devuelve cómo desuscribirse. */
   subscribe(listener: () => void): () => void;
 }
 
@@ -15,4 +23,32 @@ export interface LevelSource {
   pointercrate(): Promise<Level[]>;
   /** Cambios de puesto en la AREDL, del más nuevo al más viejo. */
   history(level: Level): Promise<PositionChange[]>;
+}
+
+export interface User {
+  id: string;
+  name: string;
+  avatarUrl: string | null;
+  isPublic: boolean;
+}
+
+export interface Session {
+  user: User | null;
+  loginAvailable: boolean;
+}
+
+export interface Profile {
+  name: string;
+  avatarUrl: string | null;
+  entries: Entry[];
+}
+
+export interface AccountService {
+  session(): Promise<Session>;
+  logout(): Promise<void>;
+  setPublic(isPublic: boolean): Promise<void>;
+  /** null: el usuario no tiene perfil en la AREDL. */
+  completedLevels(): Promise<CompletedLevel[] | null>;
+  /** null: no existe o es privado. */
+  profile(id: string): Promise<Profile | null>;
 }

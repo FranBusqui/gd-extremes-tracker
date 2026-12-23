@@ -1,0 +1,25 @@
+{
+  "name": "gd-extremes-tracker-backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch src/main.ts",
+    "start": "node --env-file-if-exists=.env src/main.ts",
+    "check": "tsc",
+    "test": "node --env-file-if-exists=.env --test \"test/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.6",
+    "fastify": "^5.12.10",
+    "pg": "^8.23.1"
+  }
+}

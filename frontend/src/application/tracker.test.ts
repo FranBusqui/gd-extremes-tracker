@@ -1,18 +1,19 @@
 import type { Entry, Level } from "../domain/entries";
-import type { LevelSource } from "./ports";
+import type { AccountService, LevelSource } from "./ports";
 import { createTracker } from "./tracker";
 
 const level = (name: string, position: number, legacy = false): Level => ({ id: name, name, position, levelId: position, legacy });
 const lists = { aredl: [level("Tartarus", 114), level("Bloodbath", 887), level("KillerZone", 1713, true)], pointercrate: [level("Marks", 101)] };
 const draft = (name: string, date: string | null = null) => ({ name, attempts: null, enjoyment: null, date });
 
-function setup(source: Partial<LevelSource> = {}) {
+function setup(source: Partial<LevelSource> = {}, completedLevels: AccountService["completedLevels"] = async () => null) {
   let saved: Entry[] = [];
   const tracker = createTracker(
-    { get: () => saved, save: next => { saved = next; }, subscribe: () => () => {} },
+    { get: () => saved, save: next => { saved = next; }, problem: () => null, subscribe: () => () => {} },
     { aredl: async () => lists.aredl, pointercrate: async () => lists.pointercrate, history: async () => [], ...source },
+    { completedLevels } as AccountService,
   );
-  return { tracker, summary: () => saved.map(e => [e.name, e.topThen]) };
+  return { tracker, saved: () => saved, summary: () => saved.map(e => [e.name, e.topThen]) };
 }
 
 test("addEntry usa el nombre oficial, el puesto de hoy y el orden de la AREDL", () => {
@@ -58,4 +59,51 @@ test("recordPositionThen avisa si falla y descarta respuestas viejas", async () 
 test("loadLists entrega la lista que respondió aunque falle la otra", async () => {
   const { tracker } = setup({ aredl: async () => { throw new Error("caída"); } });
   expect(await tracker.loadLists()).toEqual({ aredl: undefined, pointercrate: lists.pointercrate });
+});
+
+const at = new Date(2026, 1, 5, 20); // 5 de febrero, hora local
+const completed = [
+  { name: "Bloodbath", levelId: 887, achievedAt: at },
+  { name: "Tartarus", levelId: 114, achievedAt: at },
+  { name: "KillerZone", levelId: 1713, achievedAt: at },
+];
+
+test("importCompleted agrega lo que falta y no pisa lo escrito a mano", async () => {
+  const { tracker, saved } = setup({ history: async l => [{ position: l.position - 1, at: new Date("2026-01-01") }] }, async () => completed);
+  tracker.addEntry({ name: "Tartarus", attempts: 500, enjoyment: 90, date: null }, lists);
+  tracker.addEntry(draft("KillerZone", "2020-01-01"), lists);
+  tracker.updateEntry("KillerZone", { topThen: 7 });
+  expect(await tracker.importCompleted(lists, () => {})).toEqual({ result: "imported", added: 1, failed: 0 });
+  expect(saved()).toEqual([
+    { name: "Tartarus", levelId: 114, attempts: 500, enjoyment: 90, date: "2026-02-05", topThen: 113 },
+    { name: "Bloodbath", levelId: 887, attempts: null, enjoyment: null, date: "2026-02-05", topThen: 886 },
+    { name: "KillerZone", levelId: 1713, attempts: null, enjoyment: null, date: "2020-01-01", topThen: 7 },
+  ]);
+  expect(await tracker.importCompleted(lists, () => {})).toEqual({ result: "imported", added: 0, failed: 0 });
+  expect(saved()).toHaveLength(3);
+});
+
+test("importCompleted reconoce un nivel que cambió de nombre", async () => {
+  const { tracker, saved } = setup({}, async () => completed.slice(1, 2));
+  tracker.replaceEntries([{ name: "Nombre viejo", levelId: 114, attempts: 3, enjoyment: null, date: null, topThen: null }]);
+  await tracker.importCompleted(lists, () => {});
+  expect(saved()).toMatchObject([{ name: "Nombre viejo", attempts: 3, date: "2026-02-05" }]);
+});
+
+test("importCompleted retoma los puestos que fallaron", async () => {
+  let online = false;
+  const { tracker, summary } = setup({
+    history: async () => {
+      if (!online) throw new Error("sin conexión");
+      return [{ position: 100, at: new Date("2026-01-01") }];
+    },
+  }, async () => completed.slice(0, 2));
+  expect(await tracker.importCompleted(lists, () => {})).toEqual({ result: "imported", added: 2, failed: 2 });
+  online = true;
+  expect(await tracker.importCompleted(lists, () => {})).toEqual({ result: "imported", added: 0, failed: 0 });
+  expect(summary()).toEqual([["Tartarus", 100], ["Bloodbath", 100]]);
+});
+
+test("importCompleted avisa si no hay perfil en la AREDL", async () => {
+  expect(await setup().tracker.importCompleted(lists, () => {})).toEqual({ result: "no-profile" });
 });

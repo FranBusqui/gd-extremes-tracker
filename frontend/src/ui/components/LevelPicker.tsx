@@ -68,7 +68,7 @@ export function LevelPicker({ value, onChange, lists: { aredl, pointercrate } }:
       <label>
         Nivel{" "}
         <input
-          name="name" required autoComplete="off" role="combobox"
+          name="name" required maxLength={200} autoComplete="off" role="combobox"
           aria-expanded={expanded} aria-controls="levels" aria-autocomplete="list" aria-activedescendant={activeId}
           value={value}
           onChange={ev => { onChange(ev.target.value); toggle(true); }}

@@ -9,6 +9,11 @@ export function useTracker() {
   return tracker;
 }
 
+export function useProblem() {
+  const { subscribe, problem } = useTracker();
+  return useSyncExternalStore(subscribe, problem);
+}
+
 export function useEntries() {
   const { subscribe, entries } = useTracker();
   return useSyncExternalStore(subscribe, entries);

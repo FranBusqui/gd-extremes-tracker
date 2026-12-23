@@ -52,3 +52,18 @@ td input[type=date] { width: 150px; }
 #empty { padding: 32px 16px; margin: 0; text-align: center; }
 @media (max-width: 800px) { form { grid-template-columns: 1fr 1fr; } .combo { grid-column: 1 / -1; } }
 .actions { display: flex; gap: 8px; }
+.alert { color: var(--accent); }
+.alert:empty { display: none; }
+.account { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 16px; }
+.account label { display: flex; align-items: center; gap: 6px; font-size: 1rem; color: var(--ink); }
+.account label input { width: auto; }
+.account a, .back { color: var(--accent); }
+.account .login { padding: 8px 14px; border-radius: 6px; background: var(--accent); color: var(--on-accent); text-decoration: none; }
+.avatar { width: 40px; height: 40px; border-radius: 50%; }
+button:disabled { opacity: .5; cursor: default; }
+span.rank { display: inline-block; }
+.profile { justify-content: start; align-items: center; }
+.profile .avatar { width: 72px; height: 72px; }
+.stats { display: flex; flex-wrap: wrap; gap: 16px 40px; margin: 0 0 24px; }
+.stats dt { font-size: .875rem; color: var(--muted); }
+.stats dd { margin: 0; font-size: 1.5rem; }

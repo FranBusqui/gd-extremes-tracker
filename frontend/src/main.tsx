@@ -1,19 +1,51 @@
 // Único lugar que conoce todas las capas: elige las implementaciones y arranca la página.
-import { StrictMode } from "react";
+import { StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
+import type { EntryRepository, Session } from "./application/ports";
 import { createTracker } from "./application/tracker";
+import { httpAccount } from "./infrastructure/httpAccount";
+import { loadHttpEntries } from "./infrastructure/httpEntries";
 import { httpLevelSource } from "./infrastructure/httpLevelSource";
 import { createLocalStorageEntries } from "./infrastructure/localStorageEntries";
 import { App } from "./ui/App";
+import { ProfilePage } from "./ui/ProfilePage";
 import { TrackerContext } from "./ui/TrackerContext";
 import "./ui/styles.css";
 
-const tracker = createTracker(createLocalStorageEntries(), httpLevelSource);
+const query = new URLSearchParams(location.search);
+const local = createLocalStorageEntries();
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <TrackerContext value={tracker}>
-      <App />
-    </TrackerContext>
-  </StrictMode>,
-);
+function render(repository: EntryRepository, page: ReactNode) {
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <TrackerContext value={createTracker(repository, httpLevelSource, httpAccount)}>{page}</TrackerContext>
+    </StrictMode>,
+  );
+}
+
+/** Con sesión, la lista de la cuenta; sin sesión o sin servidor, la de este navegador. */
+async function openList() {
+  let session: Session = { user: null, loginAvailable: false };
+  let repository: EntryRepository = local;
+  let notice = query.get("login") === "error" ? "No se pudo iniciar sesión con Discord. Vuelve a intentarlo." : "";
+  if (notice) history.replaceState(null, "", location.pathname); // que no reaparezca al recargar
+
+  try {
+    const current = await httpAccount.session();
+    if (current.user) {
+      const remote = await loadHttpEntries();
+      const count = local.get().length;
+      if (remote.isNew && count && confirm(`¿Copiar a tu cuenta los ${count} niveles guardados en este navegador?`))
+        remote.save(local.get());
+      repository = remote;
+    }
+    session = current;
+  } catch {
+    notice = "No pude conectar con el servidor. Esta es la lista guardada en este navegador, no la de tu cuenta.";
+  }
+  render(repository, <App session={session} notice={notice} />);
+}
+
+const profileId = query.get("perfil");
+if (profileId) render(local, <ProfilePage id={profileId} />);
+else openList();

@@ -1,0 +1,147 @@
+// Prueba la API completa contra PostgreSQL (docker compose up -d), con Discord y la AREDL simulados.
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+import { Pool } from "pg";
+import { createAccounts } from "../src/application/accounts.ts";
+import { buildApp } from "../src/http/app.ts";
+import { createPostgresStore, migrate } from "../src/infrastructure/postgres.ts";
+
+const connectionString = process.env.DATABASE_URL ?? "postgres://tracker:tracker@localhost:5432/tracker";
+// Esquema propio: nunca toca los datos reales, que están en "public".
+const pool = new Pool({ connectionString, options: "-c search_path=api_test" });
+
+const completed = [{ name: "Bloodbath", levelId: 10565740, achievedAt: "2026-02-05T20:00:00Z" }];
+const app = buildApp(
+  createAccounts(
+    createPostgresStore(pool),
+    {
+      loginUrl: state => `https://discord.test/?state=${state}`,
+      async identify(code) {
+        if (code === "malo") throw new Error("código inválido");
+        return { discordId: code, name: `Usuario ${code}`, avatarUrl: null };
+      },
+    },
+    { of: async id => (id === "sin-perfil" ? null : completed) },
+  ),
+  { appUrl: "http://app.test", loginAvailable: true },
+);
+
+before(async () => {
+  await pool.query("drop schema if exists api_test cascade; create schema api_test");
+  await migrate(pool);
+  await migrate(pool); // la segunda vez no hace nada
+});
+after(async () => {
+  await app.close();
+  await pool.query("drop schema api_test cascade");
+  await pool.end();
+});
+
+async function login(code: string) {
+  const start = await app.inject("/api/auth/discord");
+  const state = start.cookies[0]!.value;
+  const res = await app.inject({ url: `/api/auth/discord/callback?code=${code}&state=${state}`, cookies: { oauth_state: state } });
+  return { res, cookies: { session: res.cookies.find(c => c.name === "session")?.value ?? "" } };
+}
+
+const entry = (name: string, rest = {}) =>
+  ({ name, levelId: null, attempts: null, enjoyment: null, date: null, topThen: null, ...rest });
+
+test("sin sesión no hay acceso a la lista", async () => {
+  assert.deepEqual((await app.inject("/api/me")).json(), { loginAvailable: true, user: null });
+  for (const [method, url] of [["GET", "/api/list"], ["GET", "/api/me/completed"]] as const)
+    assert.equal((await app.inject({ method, url })).statusCode, 401);
+  const put = await app.inject({ method: "PUT", url: "/api/list", payload: { version: 0, entries: [] } });
+  assert.equal(put.statusCode, 401);
+  assert.equal((await app.inject({ url: "/api/list", cookies: { session: "inventada" } })).statusCode, 401);
+});
+
+test("el inicio de sesión exige el state de este navegador", async () => {
+  for (const [url, cookies] of [
+    ["?code=1&state=x", {}], ["?code=1&state=x", { oauth_state: "y" }], ["?error=access_denied&state=x", { oauth_state: "x" }], ["?code=1", {}],
+  ] as [string, Record<string, string>][]) {
+    const res = await app.inject({ url: `/api/auth/discord/callback${url}`, cookies });
+    assert.equal(res.headers.location, "http://app.test/?login=error");
+    assert.ok(!res.cookies.some(c => c.name === "session"));
+  }
+  assert.equal((await login("malo")).res.headers.location, "http://app.test/?login=error");
+});
+
+test("la sesión sirve hasta cerrarla y su token no queda en la base", async () => {
+  const { res, cookies } = await login("ana");
+  assert.equal(res.headers.location, "http://app.test/");
+  const cookie = res.cookies.find(c => c.name === "session")!;
+  assert.equal(cookie.httpOnly, true);
+  assert.equal(cookie.sameSite, "Lax");
+  assert.equal((await app.inject({ url: "/api/me", cookies })).json().user.name, "Usuario ana");
+  const { rows } = await pool.query("select encode(token_hash, 'escape') as h from sessions");
+  assert.ok(rows.every(r => !r.h.includes(cookies.session)));
+
+  await app.inject({ method: "POST", url: "/api/auth/logout", cookies });
+  assert.equal((await app.inject({ url: "/api/me", cookies })).json().user, null);
+});
+
+test("una sesión vencida no sirve", async () => {
+  const { cookies } = await login("vencida");
+  await pool.query("update sessions set expires_at = now() - interval '1 second'");
+  assert.equal((await app.inject({ url: "/api/list", cookies })).statusCode, 401);
+});
+
+test("guarda la lista en orden, y volver a entrar la conserva", async () => {
+  const { cookies } = await login("beto");
+  const entries = [
+    entry("Tartarus", { levelId: 59075347, attempts: 0, enjoyment: 71.5, date: "2026-02-05", topThen: 113 }),
+    entry("Bloodbath"),
+  ];
+  assert.deepEqual((await app.inject({ url: "/api/list", cookies })).json(), { version: 0, entries: [] });
+  const saved = await app.inject({ method: "PUT", url: "/api/list", cookies, payload: { version: 0, entries } });
+  assert.deepEqual(saved.json(), { version: 1 });
+  const again = await login("beto");
+  assert.deepEqual((await app.inject({ url: "/api/list", cookies: again.cookies })).json(), { version: 1, entries });
+});
+
+test("dos dispositivos no se pisan, y cada usuario ve solo lo suyo", async () => {
+  const [a, b, other] = [await login("caro"), await login("caro"), await login("dani")];
+  const put = (cookies: Record<string, string>, version: number, name: string) =>
+    app.inject({ method: "PUT", url: "/api/list", cookies, payload: { version, entries: [entry(name)] } });
+  const results = await Promise.all([put(a.cookies, 0, "Uno"), put(b.cookies, 0, "Dos")]);
+  assert.deepEqual(results.map(r => r.statusCode).sort(), [200, 409]);
+  const list = (await app.inject({ url: "/api/list", cookies: a.cookies })).json();
+  assert.equal(list.version, 1);
+  assert.equal(list.entries.length, 1);
+  assert.deepEqual((await app.inject({ url: "/api/list", cookies: other.cookies })).json().entries, []);
+});
+
+test("rechaza listas inválidas sin tocar la guardada", async () => {
+  const { cookies } = await login("eva");
+  await app.inject({ method: "PUT", url: "/api/list", cookies, payload: { version: 0, entries: [entry("A")] } });
+  for (const bad of [
+    [entry(" ")], [entry("A"), entry("a ")], [entry("A", { attempts: "5" })], [entry("A", { attempts: 1.5 })],
+    [entry("A", { enjoyment: 101 })], [entry("A", { date: "2026-13-01" })], [{ name: "A" }], [entry("A", { attempts: 3e9 })],
+  ]) {
+    const res = await app.inject({ method: "PUT", url: "/api/list", cookies, payload: { version: 1, entries: bad } });
+    assert.equal(res.statusCode, 400, JSON.stringify(bad));
+  }
+  assert.deepEqual((await app.inject({ url: "/api/list", cookies })).json(), { version: 1, entries: [entry("A")] });
+});
+
+test("el perfil es privado hasta que su dueño lo publica, y no expone el ID de Discord", async () => {
+  const { cookies } = await login("fede");
+  await app.inject({ method: "PUT", url: "/api/list", cookies, payload: { version: 0, entries: [entry("A")] } });
+  const { id } = (await app.inject({ url: "/api/me", cookies })).json().user;
+  const profile = () => app.inject(`/api/profiles/${id}`);
+  const setPublic = (isPublic: boolean) => app.inject({ method: "PATCH", url: "/api/me", cookies, payload: { isPublic } });
+  assert.equal((await profile()).statusCode, 404);
+  assert.equal((await setPublic(true)).statusCode, 204);
+  assert.deepEqual((await profile()).json(), { name: "Usuario fede", avatarUrl: null, entries: [entry("A")] });
+  await setPublic(false);
+  assert.equal((await profile()).statusCode, 404);
+  assert.equal((await app.inject("/api/profiles/no-es-un-id")).statusCode, 400);
+});
+
+test("entrega los niveles completados en la AREDL", async () => {
+  const { cookies } = await login("gabi");
+  assert.deepEqual((await app.inject({ url: "/api/me/completed", cookies })).json(), completed);
+  const none = await login("sin-perfil");
+  assert.equal((await app.inject({ url: "/api/me/completed", cookies: none.cookies })).statusCode, 404);
+});

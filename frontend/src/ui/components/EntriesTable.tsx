@@ -7,7 +7,9 @@ import { CellInput } from "./CellInput";
 interface Props {
   entries: Entry[];
   lists: Lists;
-  onDate: (name: string, date: string) => void;
+  onDate?: (name: string, date: string) => void;
+  /** Para perfiles: muestra los datos sin poder editarlos. */
+  readOnly?: boolean;
 }
 
 interface Row {
@@ -50,7 +52,7 @@ function PositionCell({ level, missing }: { level?: Level; missing: string }) {
   return level.legacy ? <td className="none">Legacy</td> : <td>#{level.position}</td>;
 }
 
-export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate }: Props) {
+export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, readOnly = false }: Props) {
   const tracker = useTracker();
   const [sort, setSort] = useState<SortKey>("mine");
   const [dragged, setDragged] = useState<number | null>(null);
@@ -74,6 +76,7 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate }
 
   function numberCell(row: Row, field: "attempts" | "enjoyment" | "topThen", label: string, limits: { min: number; max?: number; step?: string }) {
     const { name } = row.entry;
+    if (readOnly) return <td>{row.entry[field]?.toLocaleString("es") ?? "—"}</td>;
     return (
       <td>
         <CellInput
@@ -89,13 +92,13 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate }
       <table>
         <thead>
           <tr>
-            <th />
+            {!readOnly && <th />}
             {(Object.entries(COLUMNS) as [SortKey, Column][]).map(([key, { label, title, descending }]) => (
               <th key={key} data-sort={key} aria-sort={key !== sort ? undefined : descending ? "descending" : "ascending"}>
                 <button title={title} onClick={() => setSort(key)}>{label}</button>
               </th>
             ))}
-            <th />
+            {!readOnly && <th />}
           </tr>
         </thead>
         <tbody id="rows" onDragEnd={endDrag}>
@@ -118,7 +121,7 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate }
                   endDrag();
                 }}
               >
-                <td
+                {!readOnly && <td
                   className="handle" title="Arrastra para reordenar"
                   draggable={sort === "mine"} style={{ visibility: sort === "mine" ? undefined : "hidden" }}
                   onDragStart={ev => {
@@ -128,13 +131,13 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate }
                   }}
                 >
                   ⠿
-                </td>
+                </td>}
                 <td>
-                  <CellInput
+                  {readOnly ? <span className="rank">{index + 1}</span> : <CellInput
                     className="rank" type="number" min={1} max={entries.length} required
                     aria-label={`Puesto de ${name} en mi top`} value={index + 1}
                     onCommit={value => tracker.moveEntry(index, Number(value) - 1)}
-                  />
+                  />}
                 </td>
                 <td className="name">{name}</td>
                 <PositionCell level={row.aredl} missing="—" />
@@ -143,29 +146,31 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate }
                 {numberCell(row, "attempts", `Intentos en ${name}`, { min: 1 })}
                 {numberCell(row, "enjoyment", `Enjoyment de ${name}`, { min: 0, max: 100, step: "any" })}
                 <td>
-                  <CellInput
+                  {readOnly ? entry.date?.split("-").reverse().join("/") ?? "—" : <CellInput
                     className="date" type="date" min={GD_RELEASE} max={today()}
                     aria-label={`Fecha en que completaste ${name}`} value={entry.date}
                     onCommit={date => {
                       tracker.updateEntry(name, { date });
-                      if (date) onDate(name, date);
+                      if (date) onDate?.(name, date);
                     }}
-                  />
+                  />}
                 </td>
-                <td>
+                {!readOnly && <td>
                   <button
                     className="del" aria-label={`Quitar ${name}`}
                     onClick={() => confirm(`¿Quitar ${name} de tu lista?`) && tracker.removeEntry(name)}
                   >
                     Quitar
                   </button>
-                </td>
+                </td>}
               </tr>
             );
           })}
         </tbody>
       </table>
-      {!entries.length && <p id="empty">Todavía no hay niveles. Agrega arriba el primer extreme que hayas completado.</p>}
+      {!entries.length && (
+        <p id="empty">Todavía no hay niveles.{!readOnly && " Agrega arriba el primer extreme que hayas completado."}</p>
+      )}
     </div>
   );
 }

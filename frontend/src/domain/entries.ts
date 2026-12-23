@@ -33,12 +33,39 @@ export interface PositionChange {
   at: Date;
 }
 
+/** Un nivel que la AREDL le reconoce al usuario. */
+export interface CompletedLevel {
+  name: string;
+  levelId: number;
+  achievedAt: Date;
+}
+
+/** AAAA-MM-DD en hora local. */
+export const toDay = (date: Date) => date.toLocaleDateString("sv");
+
 export const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+// Son unos 1700 niveles y se buscan muchas veces: cada lista se indexa una sola vez.
+const indexes = new WeakMap<Level[], { byName: Map<string, Level>; byId: Map<number, Level> }>();
+
+function indexOf(list: Level[]) {
+  let index = indexes.get(list);
+  if (!index) {
+    // Al revés: si algo se repite, queda el primero.
+    const reversed = list.toReversed();
+    index = {
+      byName: new Map(reversed.map(l => [l.name.trim().toLowerCase(), l])),
+      byId: new Map(reversed.map(l => [l.levelId, l])),
+    };
+    indexes.set(list, index);
+  }
+  return index;
+}
 
 /** Primero por nombre: las versiones Solo y 2P de un nivel comparten levelId. */
 export function findLevel(list: Level[], { name, levelId }: { name: string; levelId?: number | null }) {
-  return list.find(l => same(l.name, name)) ??
-    (levelId == null ? undefined : list.find(l => l.levelId === levelId));
+  const { byName, byId } = indexOf(list);
+  return byName.get(name.trim().toLowerCase()) ?? (levelId == null ? undefined : byId.get(levelId));
 }
 
 /** Lugar inicial en la lista personal: el que le correspondería según la AREDL. */
