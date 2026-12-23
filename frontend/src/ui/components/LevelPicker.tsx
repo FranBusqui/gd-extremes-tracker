@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { Level, Lists } from "../../domain/entries";
+import { TierBadge } from "./TierBadge";
 
 interface Props {
   value: string;
@@ -60,6 +61,7 @@ export function LevelPicker({ value, onChange, lists: { aredl, pointercrate } }:
     <li key={level.id} id={optionId(level)} role="option" aria-selected={level === activeLevel} onClick={() => pick(level)}>
       <span>{position}</span>
       {level.name}
+      <TierBadge tier={level.tier} />
     </li>
   );
 

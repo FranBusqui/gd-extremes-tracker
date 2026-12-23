@@ -23,6 +23,7 @@ export function createAccounts(store: Store, identities: IdentityProvider, compl
     userOf: (token: string) => store.findSessionUser(hash(token)),
     logout: (token: string) => store.deleteSession(hash(token)),
     setPublic: store.setPublic,
+    deleteAccount: store.deleteUser,
     getList: store.getList,
 
     async saveList(userId: string, expectedVersion: number, entries: Entry[]) {

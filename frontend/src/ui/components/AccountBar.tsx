@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Session } from "../../application/ports";
 import type { Lists } from "../../domain/entries";
 import { useTracker } from "../TrackerContext";
+import { DeleteAccount } from "./DeleteAccount";
 
 interface Props {
   session: Session;
@@ -71,6 +72,7 @@ export function AccountBar({ session: { user, loginAvailable }, lists, setStatus
       </label>
       {isPublic && <a href={`?perfil=${user.id}`}>Ver mi perfil</a>}
       <button onClick={logout}>Salir</button>
+      <DeleteAccount />
     </div>
   );
 }

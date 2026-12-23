@@ -27,6 +27,8 @@ export interface Store {
   saveUser(identity: Identity): Promise<User>;
   findUser(id: string): Promise<User | null>;
   setPublic(userId: string, isPublic: boolean): Promise<void>;
+  /** Borra también su lista y todas sus sesiones. */
+  deleteUser(id: string): Promise<void>;
 
   createSession(tokenHash: Buffer, userId: string, expiresAt: Date): Promise<void>;
   findSessionUser(tokenHash: Buffer): Promise<User | null>;

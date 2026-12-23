@@ -145,3 +145,22 @@ test("entrega los niveles completados en la AREDL", async () => {
   const none = await login("sin-perfil");
   assert.equal((await app.inject({ url: "/api/me/completed", cookies: none.cookies })).statusCode, 404);
 });
+
+test("eliminar la cuenta borra todo lo suyo, y nada de los demás", async () => {
+  const [phone, laptop, other] = [await login("hugo"), await login("hugo"), await login("ines")];
+  const payload = { version: 0, entries: [entry("A")] };
+  for (const { cookies } of [phone, other]) await app.inject({ method: "PUT", url: "/api/list", cookies, payload });
+  const { id } = (await app.inject({ url: "/api/me", cookies: phone.cookies })).json().user;
+  await app.inject({ method: "PATCH", url: "/api/me", cookies: phone.cookies, payload: { isPublic: true } });
+
+  assert.equal((await app.inject({ method: "DELETE", url: "/api/me" })).statusCode, 401);
+  assert.equal((await app.inject({ method: "DELETE", url: "/api/me", cookies: phone.cookies })).statusCode, 204);
+  for (const { cookies } of [phone, laptop]) assert.equal((await app.inject({ url: "/api/list", cookies })).statusCode, 401);
+  assert.equal((await app.inject(`/api/profiles/${id}`)).statusCode, 404);
+  for (const table of ["entries", "sessions"])
+    assert.equal((await pool.query(`select from ${table} where user_id = $1`, [id])).rowCount, 0);
+
+  assert.equal((await app.inject({ url: "/api/list", cookies: other.cookies })).json().entries.length, 1);
+  const again = await login("hugo");
+  assert.deepEqual((await app.inject({ url: "/api/list", cookies: again.cookies })).json(), { version: 0, entries: [] });
+});

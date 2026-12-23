@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { findLevel, type Entry, type Level, type Lists } from "../../domain/entries";
 import { GD_RELEASE, today } from "../dates";
+import { tierRank, tierStyle } from "../tiers";
 import { useTracker } from "../TrackerContext";
 import { CellInput } from "./CellInput";
+import { TierBadge } from "./TierBadge";
 
 interface Props {
   entries: Entry[];
@@ -30,6 +32,7 @@ interface Column {
 const COLUMNS = {
   mine: { label: "Mi top", value: r => r.index },
   name: { label: "Nivel", value: r => r.entry.name.toLowerCase() },
+  tier: { label: "Tier", title: "Dificultad según la NLW", value: r => tierRank(r.aredl?.tier) },
   aredl: { label: "AREDL", value: r => r.aredl?.position },
   topThen: { label: "Al completarlo", title: "Puesto en la AREDL cuando lo completaste", value: r => r.entry.topThen },
   pointercrate: { label: "Pointercrate", value: r => r.pointercrate?.position },
@@ -109,6 +112,7 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
               <tr
                 key={name}
                 className={dropClass(index)}
+                style={tierStyle(row.aredl?.tier)}
                 onDragOver={ev => {
                   if (dragged === null) return;
                   ev.preventDefault();
@@ -122,8 +126,8 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
                 }}
               >
                 {!readOnly && <td
-                  className="handle" title="Arrastra para reordenar"
-                  draggable={sort === "mine"} style={{ visibility: sort === "mine" ? undefined : "hidden" }}
+                  className="handle" title={sort === "mine" ? "Arrastra para reordenar" : undefined}
+                  draggable={sort === "mine"}
                   onDragStart={ev => {
                     ev.dataTransfer.setData("text/plain", name);
                     ev.dataTransfer.setDragImage(ev.currentTarget.parentElement!, 0, 0);
@@ -140,6 +144,7 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
                   />}
                 </td>
                 <td className="name">{name}</td>
+                <td><TierBadge tier={row.aredl?.tier} /></td>
                 <PositionCell level={row.aredl} missing="—" />
                 {numberCell(row, "topThen", `Puesto de ${name} al completarlo`, { min: 1 })}
                 <PositionCell level={row.pointercrate} missing={pointercrate.length ? "Fuera del 150" : "—"} />

@@ -25,6 +25,7 @@ export function createTracker(repository: EntryRepository, levels: LevelSource, 
     replaceEntries: repository.save,
     logout: accounts.logout,
     setPublic: accounts.setPublic,
+    deleteAccount: accounts.deleteAccount,
     profile: accounts.profile,
     updateEntry,
 

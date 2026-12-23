@@ -47,6 +47,8 @@ export interface AccountService {
   session(): Promise<Session>;
   logout(): Promise<void>;
   setPublic(isPublic: boolean): Promise<void>;
+  /** Borra para siempre la cuenta, su lista y su perfil. */
+  deleteAccount(): Promise<void>;
   /** null: el usuario no tiene perfil en la AREDL. */
   completedLevels(): Promise<CompletedLevel[] | null>;
   /** null: no existe o es privado. */

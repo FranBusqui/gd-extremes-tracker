@@ -28,6 +28,12 @@ npm run dev --prefix frontend     # página, en otra: http://localhost:5173
 
 `docker compose down` apaga la base y conserva los datos. Con `-v` **los borra**.
 
+## De dónde salen los datos
+
+- Puestos, historial y niveles completados: API de la [AREDL](https://api.aredl.net/v2/docs).
+- Top 150 de Pointercrate: su [API](https://pointercrate.com/documentation/demons).
+- Tiers: los de la NLW vienen con la AREDL; los del top 150, de la planilla pública [Listworthy Extreme Demons](https://docs.google.com/spreadsheets/d/15YvW2rRQKlkNpdFMTaRt9CWefDkng6BSh6xRDXSw9r8). Los colores son los de [nlwgd.ca](https://nlwgd.ca).
+
 ## Comprobaciones
 
 ```sh
@@ -56,6 +62,8 @@ Dos proyectos, `frontend/` y `backend/`, y cada uno sigue Clean Architecture por
 | Qué pasa al agregar o importar niveles | `frontend/src/application/tracker.ts` |
 | Una columna de la tabla | `frontend/src/ui/components/EntriesTable.tsx` |
 | El perfil público | `frontend/src/ui/ProfilePage.tsx` |
+| Los colores de los tiers de la NLW | `frontend/src/ui/tiers.ts` |
+| De dónde salen los tiers del top 150 | `frontend/src/infrastructure/listworthySheet.ts` |
 | Colores y tamaños | `frontend/src/ui/styles.css` |
 | Cómo se sincroniza la lista con el servidor | `frontend/src/infrastructure/httpEntries.ts` |
 | Una ruta de la API o qué datos acepta | `backend/src/http/app.ts` |

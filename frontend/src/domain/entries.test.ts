@@ -1,10 +1,10 @@
 import { findLevel, insertAt, move, positionAt, type Entry } from "./entries";
 
 const aredl = [
-  { id: "a", name: "A", position: 1, levelId: 10, legacy: false },
-  { id: "b2", name: "B (2P)", position: 2, levelId: 20, legacy: false },
-  { id: "b1", name: "B (Solo)", position: 3, levelId: 20, legacy: false },
-];
+  { id: "a", name: "A", position: 1, levelId: 10 },
+  { id: "b2", name: "B (2P)", position: 2, levelId: 20 },
+  { id: "b1", name: "B (Solo)", position: 3, levelId: 20 },
+].map(l => ({ ...l, legacy: false, tier: null }));
 const entry = (name: string, levelId: number | null = null): Entry =>
   ({ name, levelId, attempts: null, enjoyment: null, date: null, topThen: null });
 const a = entry("A"), b = entry("b (solo)", 20), x = entry("X");

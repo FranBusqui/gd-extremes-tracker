@@ -2,7 +2,7 @@ import type { Entry, Level } from "../domain/entries";
 import type { AccountService, LevelSource } from "./ports";
 import { createTracker } from "./tracker";
 
-const level = (name: string, position: number, legacy = false): Level => ({ id: name, name, position, levelId: position, legacy });
+const level = (name: string, position: number, legacy = false): Level => ({ id: name, name, position, levelId: position, legacy, tier: null });
 const lists = { aredl: [level("Tartarus", 114), level("Bloodbath", 887), level("KillerZone", 1713, true)], pointercrate: [level("Marks", 101)] };
 const draft = (name: string, date: string | null = null) => ({ name, attempts: null, enjoyment: null, date });
 

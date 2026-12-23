@@ -74,6 +74,13 @@ export function buildApp(accounts: Accounts, { appUrl, loginAvailable, logger = 
     return reply.code(204).send();
   });
 
+  app.delete("/api/me", async (req, reply) => {
+    const user = await requireUser(req, reply);
+    if (!user) return reply;
+    await accounts.deleteAccount(user.id);
+    return reply.clearCookie(SESSION, cookieOptions).code(204).send();
+  });
+
   app.get("/api/me/completed", async (req, reply) => {
     const user = await requireUser(req, reply);
     if (!user) return reply;

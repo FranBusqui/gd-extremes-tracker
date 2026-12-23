@@ -1,19 +1,12 @@
 import { useRef, type ChangeEvent } from "react";
-import { parseBackup, writeBackup } from "../../application/backup";
+import { parseBackup } from "../../application/backup";
 import type { Entry } from "../../domain/entries";
+import { downloadBackup } from "../downloadBackup";
 import { useTracker } from "../TrackerContext";
 
 export function Backup({ entries }: { entries: Entry[] }) {
   const tracker = useTracker();
   const file = useRef<HTMLInputElement>(null);
-
-  function download() {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([writeBackup(entries)], { type: "application/json" }));
-    a.download = "extremes.json";
-    a.click();
-    URL.revokeObjectURL(a.href);
-  }
 
   async function load(ev: ChangeEvent<HTMLInputElement>) {
     const input = ev.target;
@@ -32,7 +25,7 @@ export function Backup({ entries }: { entries: Entry[] }) {
 
   return (
     <div className="actions">
-      <button onClick={download}>Guardar copia</button>
+      <button onClick={() => downloadBackup(entries)}>Guardar copia</button>
       <button onClick={() => file.current?.click()}>Cargar copia</button>
       <input ref={file} type="file" accept=".json" hidden onChange={load} />
     </div>

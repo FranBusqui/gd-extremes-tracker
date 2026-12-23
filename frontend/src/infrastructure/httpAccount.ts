@@ -5,6 +5,7 @@ export const httpAccount: AccountService = {
   session: () => getJson<Session>("/api/me"),
   logout: async () => void await send("POST", "/api/auth/logout"),
   setPublic: async isPublic => void await send("PATCH", "/api/me", { isPublic }),
+  deleteAccount: async () => void await send("DELETE", "/api/me"),
 
   async completedLevels() {
     const levels = await orNull(getJson<{ name: string; levelId: number; achievedAt: string }[]>("/api/me/completed"));

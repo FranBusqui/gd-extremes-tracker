@@ -20,6 +20,8 @@ export interface Level {
   /** El id dentro del juego. */
   levelId: number;
   legacy: boolean;
+  /** Tier de dificultad de la NLW, o null si no tiene. */
+  tier: string | null;
 }
 
 export interface Lists {
