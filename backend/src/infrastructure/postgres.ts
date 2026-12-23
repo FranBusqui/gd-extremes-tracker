@@ -75,7 +75,8 @@ export function createPostgresStore(pool: Pool): Store {
       `select list_version as version, coalesce((
          select json_agg(json_build_object(
            'name', name, 'levelId', level_id, 'attempts', attempts,
-           'enjoyment', enjoyment, 'date', date, 'topThen', top_then) order by place)
+           'enjoyment', enjoyment, 'date', date, 'topThen', top_then,
+           'worstFail', worst_fail, 'video', video, 'notes', notes) order by place)
          from entries where user_id = users.id), '[]') as entries
        from users where id = $1`,
       [userId],
@@ -90,10 +91,10 @@ export function createPostgresStore(pool: Pool): Store {
       if (!rows[0]) return null;
       await client.query("delete from entries where user_id = $1", [userId]);
       await client.query(
-        `insert into entries (user_id, place, name, level_id, attempts, enjoyment, date, top_then)
-         select $1, place, name, "levelId", attempts, enjoyment, date, "topThen"
+        `insert into entries (user_id, place, name, level_id, attempts, enjoyment, date, top_then, worst_fail, video, notes)
+         select $1, place, name, "levelId", attempts, enjoyment, date, "topThen", "worstFail", video, notes
          from jsonb_to_recordset($2) as e(place int, name text, "levelId" int, attempts int,
-           enjoyment float8, date date, "topThen" int)`,
+           enjoyment float8, date date, "topThen" int, "worstFail" float8, video text, notes text)`,
         [userId, JSON.stringify(entries.map((e, place) => ({ ...e, place })))],
       );
       return rows[0].version;

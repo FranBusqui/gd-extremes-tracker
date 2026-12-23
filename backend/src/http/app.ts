@@ -26,7 +26,7 @@ const listSchema = {
       maxItems: 5000,
       items: {
         type: "object",
-        required: ["name", "levelId", "attempts", "enjoyment", "date", "topThen"],
+        required: ["name", "levelId", "attempts", "enjoyment", "date", "topThen", "worstFail", "video", "notes"],
         properties: {
           name: { type: "string", pattern: "\\S", maxLength: 200 },
           levelId: count,
@@ -34,6 +34,10 @@ const listSchema = {
           enjoyment: { type: ["number", "null"], minimum: 0, maximum: 100 },
           date: { type: ["string", "null"], format: "date" },
           topThen: count,
+          worstFail: { type: ["number", "null"], minimum: 0, maximum: 100 },
+          // Solo http(s): el perfil público lo muestra como enlace.
+          video: { type: ["string", "null"], pattern: "^https?://\\S+$", maxLength: 500 },
+          notes: { type: ["string", "null"], maxLength: 500 },
         },
       },
     },

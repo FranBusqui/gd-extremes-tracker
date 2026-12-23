@@ -37,6 +37,7 @@ const COLUMNS = {
   topThen: { label: "Al completarlo", title: "Puesto en la AREDL cuando lo completaste", value: r => r.entry.topThen },
   pointercrate: { label: "Pointercrate", value: r => r.pointercrate?.position },
   attempts: { label: "Intentos", descending: true, value: r => r.entry.attempts },
+  worstFail: { label: "Worst fail (%)", title: "El porcentaje más alto en el que moriste", descending: true, value: r => r.entry.worstFail },
   enjoyment: { label: "Enjoyment", descending: true, value: r => r.entry.enjoyment },
   date: { label: "Fecha", descending: true, value: r => r.entry.date },
 } satisfies Record<string, Column>;
@@ -77,7 +78,7 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
     return index > dragged ? "drop below" : "drop";
   }
 
-  function numberCell(row: Row, field: "attempts" | "enjoyment" | "topThen", label: string, limits: { min: number; max?: number; step?: string }) {
+  function numberCell(row: Row, field: "attempts" | "worstFail" | "enjoyment" | "topThen", label: string, limits: { min: number; max?: number; step?: string }) {
     const { name } = row.entry;
     if (readOnly) return <td>{row.entry[field]?.toLocaleString("es") ?? "—"}</td>;
     return (
@@ -143,12 +144,29 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
                     onCommit={value => tracker.moveEntry(index, Number(value) - 1)}
                   />}
                 </td>
-                <td className="name">{name}</td>
+                <td className="name">
+                  {name}
+                  {entry.notes && <p>{entry.notes}</p>}
+                  {entry.video && <a href={entry.video} target="_blank" rel="noreferrer" aria-label={`Ver video de ${name}`}>Ver video</a>}
+                  {!readOnly && <details>
+                    <summary aria-label={`Editar nota y video de ${name}`}>Editar nota y video</summary>
+                    <label>Nota (se ve en tu perfil si es público) <CellInput
+                      maxLength={500} value={entry.notes}
+                      onCommit={value => tracker.updateEntry(name, { notes: value?.trim() || null })}
+                    /></label>
+                    <label>Link al video <CellInput
+                      type="url" pattern="https?://\S+" maxLength={500} placeholder="https://" value={entry.video}
+                      title="Una dirección que empiece con http:// o https://"
+                      onCommit={video => tracker.updateEntry(name, { video })}
+                    /></label>
+                  </details>}
+                </td>
                 <td><TierBadge tier={row.aredl?.tier} /></td>
                 <PositionCell level={row.aredl} missing="—" />
                 {numberCell(row, "topThen", `Puesto de ${name} al completarlo`, { min: 1 })}
                 <PositionCell level={row.pointercrate} missing={pointercrate.length ? "Fuera del 150" : "—"} />
                 {numberCell(row, "attempts", `Intentos en ${name}`, { min: 1 })}
+                {numberCell(row, "worstFail", `Worst fail en ${name}`, { min: 0, max: 100, step: "any" })}
                 {numberCell(row, "enjoyment", `Enjoyment de ${name}`, { min: 0, max: 100, step: "any" })}
                 <td>
                   {readOnly ? entry.date?.split("-").reverse().join("/") ?? "—" : <CellInput

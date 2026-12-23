@@ -8,6 +8,11 @@ export interface Entry {
   date: string | null;
   /** Puesto en la AREDL al completarlo. */
   topThen: number | null;
+  /** El porcentaje más alto en el que murió. */
+  worstFail: number | null;
+  /** Dirección http(s) del video. */
+  video: string | null;
+  notes: string | null;
 }
 
 export interface List {

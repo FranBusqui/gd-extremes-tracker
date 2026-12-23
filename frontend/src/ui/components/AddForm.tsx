@@ -20,7 +20,7 @@ export function AddForm({ lists, onDate }: Props) {
     const text = (field: string) => (data.get(field) as string) || null;
     const number = (field: string) => (text(field) === null ? null : Number(text(field)));
 
-    const draft = { name: name.trim(), attempts: number("attempts"), enjoyment: number("enjoyment"), date: text("date") };
+    const draft = { name: name.trim(), attempts: number("attempts"), enjoyment: number("enjoyment"), date: text("date"), worstFail: number("worstFail") };
     if (!draft.name) return;
     const added = tracker.addEntry(draft, lists);
     if (added.result === "duplicate") return alert(`${added.name} ya está en tu lista.`);
@@ -38,6 +38,7 @@ export function AddForm({ lists, onDate }: Props) {
     <form id="add" onSubmit={submit}>
       <LevelPicker value={name} onChange={setName} lists={lists} />
       <label>Intentos <input name="attempts" type="number" min="1" /></label>
+      <label>Worst fail (%) <input name="worstFail" type="number" min="0" max="100" step="any" /></label>
       <label>Enjoyment (0–100) <input name="enjoyment" type="number" min="0" max="100" step="any" /></label>
       <label>Completado el <input name="date" type="date" min={GD_RELEASE} max={today()} /></label>
       <button>Agregar</button>

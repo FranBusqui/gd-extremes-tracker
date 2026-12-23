@@ -7,7 +7,7 @@ const REFRESH_MS = 15 * 60 * 1000; // lo que la AREDL guarda en caché su respue
 /** Carga las dos listas y las actualiza mientras la página siga abierta. */
 export function useLists(setStatus: (text: string) => void) {
   const tracker = useTracker();
-  const [lists, setLists] = useState<Lists>({ aredl: [], pointercrate: [] });
+  const [lists, setLists] = useState<Lists>(tracker.lastLists);
 
   useEffect(() => {
     async function load() {

@@ -10,7 +10,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif; }
-main { max-width: 1360px; margin: 0 auto; padding: 40px 16px 64px; }
+main { max-width: 1480px; margin: 0 auto; padding: 40px 16px 64px; }
 header { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; justify-content: space-between; margin-bottom: 24px; }
 h1 { margin: 0; font-size: 2.2rem; line-height: 1.1; }
 p { margin: 4px 0 0; color: var(--muted); }
@@ -19,7 +19,7 @@ input { background: var(--bg); border: 1px solid var(--line); padding: 8px 10px;
 button { background: none; border: 1px solid var(--line); padding: 8px 14px; cursor: pointer; }
 button:hover { border-color: var(--ink); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-form { display: grid; grid-template-columns: 1fr 120px 140px 160px auto; gap: 12px; align-items: end; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+form { display: grid; grid-template-columns: 1fr 120px 120px 140px 160px auto; gap: 12px; align-items: end; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
 label { display: grid; gap: 4px; font-size: .875rem; color: var(--muted); }
 label input { width: 100%; font-size: 1rem; color: var(--ink); }
 form button { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
@@ -34,7 +34,7 @@ form button { background: var(--accent); border-color: var(--accent); color: var
 #levels span:first-child { min-width: 3.5em; opacity: .75; }
 #status { min-height: 1.45em; margin: 12px 0; font-size: .875rem; }
 .scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
-table { width: 100%; min-width: 1180px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table { width: 100%; min-width: 1420px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: 8px 12px; text-align: left; white-space: nowrap; }
 tr + tr td { border-top: 1px solid var(--line); }
 thead { border-bottom: 1px solid var(--line); }
@@ -47,6 +47,11 @@ td input[type=date] { width: 150px; }
 .handle[draggable=false] { color: transparent; cursor: default; }
 .handle { cursor: grab; color: var(--muted); padding: 8px 4px; user-select: none; }
 .name { width: 100%; white-space: normal; font-size: 1.1rem; }
+.name p { font-size: .875rem; overflow-wrap: anywhere; }
+.name a { color: var(--accent); font-size: .875rem; }
+.name summary { width: fit-content; font-size: .8rem; color: var(--muted); cursor: pointer; }
+.name label { margin-top: 8px; }
+.name input { width: 100%; border-color: var(--line); }
 .drop td { box-shadow: inset 0 2px var(--accent); }
 .drop.below td { box-shadow: inset 0 -2px var(--accent); }
 .none { color: var(--muted); }

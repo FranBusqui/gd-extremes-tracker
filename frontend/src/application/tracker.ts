@@ -3,7 +3,7 @@ import type { AccountService, EntryRepository, LevelSource } from "./ports";
 
 const HISTORY_BATCH = 5; // historiales pedidos a la vez, para no sobrecargar a la AREDL
 
-export type Draft = Pick<Entry, "name" | "attempts" | "enjoyment" | "date">;
+export type Draft = Pick<Entry, "name" | "attempts" | "enjoyment" | "date" | "worstFail">;
 
 /** Todo lo que se puede hacer en la página, sin saber cómo se muestra ni dónde se guarda. */
 export function createTracker(repository: EntryRepository, levels: LevelSource, accounts: AccountService) {
@@ -39,6 +39,8 @@ export function createTracker(repository: EntryRepository, levels: LevelSource, 
         levelId: level?.levelId ?? null,
         // Sin fecha, vale el puesto de hoy; con fecha, lo completa recordPositionThen.
         topThen: !draft.date && ranked && !ranked.legacy ? ranked.position : null,
+        video: null,
+        notes: null,
       };
       const entries = repository.get();
       if (entries.some(e => same(e.name, entry.name))) return { result: "duplicate", name: entry.name } as const;
@@ -84,7 +86,9 @@ export function createTracker(repository: EntryRepository, levels: LevelSource, 
         const existing = known.get(name.trim().toLowerCase());
         dates.set(existing ?? name, date);
         if (existing !== undefined) continue;
-        entries = insertAt(entries, { name, levelId, attempts: null, enjoyment: null, date, topThen: null }, lists.aredl);
+        entries = insertAt(entries, {
+          name, levelId, attempts: null, enjoyment: null, date, topThen: null, worstFail: null, video: null, notes: null,
+        }, lists.aredl);
         known.set(name.trim().toLowerCase(), name);
         added++;
       }
@@ -109,6 +113,8 @@ export function createTracker(repository: EntryRepository, levels: LevelSource, 
       }
       return { result: "imported", added, failed } as const;
     },
+
+    lastLists: levels.last,
 
     /** Una lista que no responde no impide cargar la otra: vuelve como undefined. */
     async loadLists(): Promise<Partial<Lists>> {

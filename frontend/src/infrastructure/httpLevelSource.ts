@@ -27,10 +27,22 @@ interface ApiHistoryEvent {
 const toLevel = (l: ApiLevel): Level =>
   ({ id: String(l.id), name: l.name, position: l.position, levelId: l.level_id, legacy: l.status === "Legacy", tier: l.nlw_tier ?? null });
 
+const read = (key: string): Level[] => JSON.parse(sessionStorage.getItem(key) ?? "[]");
+
+function remember(key: string, levels: Level[]) {
+  try {
+    sessionStorage.setItem(key, JSON.stringify(levels));
+  } catch { /* sin espacio: la próxima página espera a las APIs */ }
+  return levels;
+}
+
 export const httpLevelSource: LevelSource = {
+  // En sessionStorage y no en localStorage: un puesto de hace días se guardaría como el de hoy.
+  last: () => ({ aredl: read("aredl"), pointercrate: read("pointercrate") }),
+
   async aredl() {
     const [levels, listworthy] = await Promise.all([getJson<ApiLevel[]>(AREDL), fetchListworthyTiers()]);
-    return levels.map(toLevel).map(l => ({ ...l, tier: l.tier ?? listworthy.get(l.levelId) ?? null }));
+    return remember("aredl", levels.map(toLevel).map(l => ({ ...l, tier: l.tier ?? listworthy.get(l.levelId) ?? null })));
   },
 
   async pointercrate() {
@@ -39,7 +51,7 @@ export const httpLevelSource: LevelSource = {
       getJson<ApiLevel[]>(`${POINTERCRATE}?limit=100`),
       getJson<ApiLevel[]>(`${POINTERCRATE}?limit=50&after=100`),
     ]);
-    return pages.flat().map(toLevel);
+    return remember("pointercrate", pages.flat().map(toLevel));
   },
 
   async history(level) {

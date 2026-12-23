@@ -4,13 +4,13 @@ import { createTracker } from "./tracker";
 
 const level = (name: string, position: number, legacy = false): Level => ({ id: name, name, position, levelId: position, legacy, tier: null });
 const lists = { aredl: [level("Tartarus", 114), level("Bloodbath", 887), level("KillerZone", 1713, true)], pointercrate: [level("Marks", 101)] };
-const draft = (name: string, date: string | null = null) => ({ name, attempts: null, enjoyment: null, date });
+const draft = (name: string, date: string | null = null) => ({ name, attempts: null, enjoyment: null, date, worstFail: null });
 
 function setup(source: Partial<LevelSource> = {}, completedLevels: AccountService["completedLevels"] = async () => null) {
   let saved: Entry[] = [];
   const tracker = createTracker(
     { get: () => saved, save: next => { saved = next; }, problem: () => null, subscribe: () => () => {} },
-    { aredl: async () => lists.aredl, pointercrate: async () => lists.pointercrate, history: async () => [], ...source },
+    { last: () => lists, aredl: async () => lists.aredl, pointercrate: async () => lists.pointercrate, history: async () => [], ...source },
     { completedLevels } as AccountService,
   );
   return { tracker, saved: () => saved, summary: () => saved.map(e => [e.name, e.topThen]) };
@@ -70,14 +70,14 @@ const completed = [
 
 test("importCompleted agrega lo que falta y no pisa lo escrito a mano", async () => {
   const { tracker, saved } = setup({ history: async l => [{ position: l.position - 1, at: new Date("2026-01-01") }] }, async () => completed);
-  tracker.addEntry({ name: "Tartarus", attempts: 500, enjoyment: 90, date: null }, lists);
+  tracker.addEntry({ name: "Tartarus", attempts: 500, enjoyment: 90, date: null, worstFail: 97 }, lists);
   tracker.addEntry(draft("KillerZone", "2020-01-01"), lists);
   tracker.updateEntry("KillerZone", { topThen: 7 });
   expect(await tracker.importCompleted(lists, () => {})).toEqual({ result: "imported", added: 1, failed: 0 });
   expect(saved()).toEqual([
-    { name: "Tartarus", levelId: 114, attempts: 500, enjoyment: 90, date: "2026-02-05", topThen: 113 },
-    { name: "Bloodbath", levelId: 887, attempts: null, enjoyment: null, date: "2026-02-05", topThen: 886 },
-    { name: "KillerZone", levelId: 1713, attempts: null, enjoyment: null, date: "2020-01-01", topThen: 7 },
+    { name: "Tartarus", levelId: 114, attempts: 500, enjoyment: 90, date: "2026-02-05", topThen: 113, worstFail: 97, video: null, notes: null },
+    { name: "Bloodbath", levelId: 887, attempts: null, enjoyment: null, date: "2026-02-05", topThen: 886, worstFail: null, video: null, notes: null },
+    { name: "KillerZone", levelId: 1713, attempts: null, enjoyment: null, date: "2020-01-01", topThen: 7, worstFail: null, video: null, notes: null },
   ]);
   expect(await tracker.importCompleted(lists, () => {})).toEqual({ result: "imported", added: 0, failed: 0 });
   expect(saved()).toHaveLength(3);
@@ -85,7 +85,7 @@ test("importCompleted agrega lo que falta y no pisa lo escrito a mano", async ()
 
 test("importCompleted reconoce un nivel que cambió de nombre", async () => {
   const { tracker, saved } = setup({}, async () => completed.slice(1, 2));
-  tracker.replaceEntries([{ name: "Nombre viejo", levelId: 114, attempts: 3, enjoyment: null, date: null, topThen: null }]);
+  tracker.replaceEntries([{ name: "Nombre viejo", levelId: 114, attempts: 3, enjoyment: null, date: null, topThen: null, worstFail: null, video: null, notes: null }]);
   await tracker.importCompleted(lists, () => {});
   expect(saved()).toMatchObject([{ name: "Nombre viejo", attempts: 3, date: "2026-02-05" }]);
 });

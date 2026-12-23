@@ -4,9 +4,9 @@ import type { Entry } from "../domain/entries";
 const KEY = "extremes";
 
 export function createLocalStorageEntries(): EntryRepository {
-  // Las listas guardadas por la primera versión no tienen fecha ni topThen.
+  // Las listas guardadas por la primera versión no tienen todos los campos.
   const read = (): Entry[] =>
-    JSON.parse(localStorage.getItem(KEY) ?? "[]").map((e: Entry) => ({ ...e, date: e.date ?? null, topThen: e.topThen ?? null }));
+    JSON.parse(localStorage.getItem(KEY) ?? "[]").map((e: Pick<Entry, "name" | "levelId" | "attempts" | "enjoyment"> & Partial<Entry>) => ({ date: null, topThen: null, worstFail: null, video: null, notes: null, ...e }));
 
   let entries = read();
   const listeners = new Set<() => void>();

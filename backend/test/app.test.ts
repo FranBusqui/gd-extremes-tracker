@@ -45,7 +45,7 @@ async function login(code: string) {
 }
 
 const entry = (name: string, rest = {}) =>
-  ({ name, levelId: null, attempts: null, enjoyment: null, date: null, topThen: null, ...rest });
+  ({ name, levelId: null, attempts: null, enjoyment: null, date: null, topThen: null, worstFail: null, video: null, notes: null, ...rest });
 
 test("sin sesión no hay acceso a la lista", async () => {
   assert.deepEqual((await app.inject("/api/me")).json(), { loginAvailable: true, user: null });
@@ -90,7 +90,7 @@ test("una sesión vencida no sirve", async () => {
 test("guarda la lista en orden, y volver a entrar la conserva", async () => {
   const { cookies } = await login("beto");
   const entries = [
-    entry("Tartarus", { levelId: 59075347, attempts: 0, enjoyment: 71.5, date: "2026-02-05", topThen: 113 }),
+    entry("Tartarus", { levelId: 59075347, attempts: 0, enjoyment: 71.5, date: "2026-02-05", topThen: 113, worstFail: 97.5, video: "https://youtu.be/x", notes: "Primer top 150" }),
     entry("Bloodbath"),
   ];
   assert.deepEqual((await app.inject({ url: "/api/list", cookies })).json(), { version: 0, entries: [] });
@@ -118,6 +118,7 @@ test("rechaza listas inválidas sin tocar la guardada", async () => {
   for (const bad of [
     [entry(" ")], [entry("A"), entry("a ")], [entry("A", { attempts: "5" })], [entry("A", { attempts: 1.5 })],
     [entry("A", { enjoyment: 101 })], [entry("A", { date: "2026-13-01" })], [{ name: "A" }], [entry("A", { attempts: 3e9 })],
+    [entry("A", { worstFail: 101 })], [entry("A", { video: "javascript:alert(1)" })], [entry("A", { notes: "x".repeat(501) })],
   ]) {
     const res = await app.inject({ method: "PUT", url: "/api/list", cookies, payload: { version: 1, entries: bad } });
     assert.equal(res.statusCode, 400, JSON.stringify(bad));

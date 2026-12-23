@@ -27,7 +27,7 @@ export function ProfilePage({ id }: { id: string }) {
   const tracker = useTracker();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [message, setMessage] = useState("Cargando el perfil…");
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState("Cargando las listas…");
   const lists = useLists(setStatus);
 
   useEffect(() => {

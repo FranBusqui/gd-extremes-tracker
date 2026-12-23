@@ -6,7 +6,7 @@ const aredl = [
   { id: "b1", name: "B (Solo)", position: 3, levelId: 20 },
 ].map(l => ({ ...l, legacy: false, tier: null }));
 const entry = (name: string, levelId: number | null = null): Entry =>
-  ({ name, levelId, attempts: null, enjoyment: null, date: null, topThen: null });
+  ({ name, levelId, attempts: null, enjoyment: null, date: null, topThen: null, worstFail: null, video: null, notes: null });
 const a = entry("A"), b = entry("b (solo)", 20), x = entry("X");
 
 test("findLevel busca por nombre y después por levelId", () => {

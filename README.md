@@ -1,6 +1,6 @@
 # GD Extremes Tracker
 
-Página para llevar la cuenta de los extreme demons de Geometry Dash que completaste: intentos, enjoyment, fecha, tu lista personal y el puesto de cada nivel en la [AREDL](https://aredl.net) y en [Pointercrate](https://pointercrate.com), hoy y cuando lo completaste.
+Página para llevar la cuenta de los extreme demons de Geometry Dash que completaste: intentos, worst fail, enjoyment, fecha, una nota, el link al video, tu lista personal y el puesto de cada nivel en la [AREDL](https://aredl.net) y en [Pointercrate](https://pointercrate.com), hoy y cuando lo completaste.
 
 Con una cuenta (Discord) la lista se guarda en el servidor, se pueden importar los niveles que la AREDL ya te reconoce y se puede publicar un perfil. Sin cuenta, la lista se guarda en el navegador.
 
@@ -70,4 +70,4 @@ Dos proyectos, `frontend/` y `backend/`, y cada uno sigue Clean Architecture por
 | Las consultas a la base | `backend/src/infrastructure/postgres.ts` |
 | Las tablas | un archivo nuevo en `backend/migrations/`; los ya aplicados no se editan |
 
-Un campo nuevo de la lista se agrega en los dos `domain/`, en el esquema de `app.ts`, en `postgres.ts`, en una migración, y en `backup.ts` y `httpEntries.ts` del frontend.
+Un campo nuevo de la lista se agrega en los dos `domain/`, en el esquema de `app.ts`, en `postgres.ts`, en una migración, y en `backup.ts`, `tracker.ts`, `httpEntries.ts` y `localStorageEntries.ts` del frontend.

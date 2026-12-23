@@ -11,7 +11,7 @@ interface List {
   entries: Entry[];
 }
 
-const FIELDS = ["name", "levelId", "attempts", "enjoyment", "date", "topThen"] as const;
+const FIELDS = ["name", "levelId", "attempts", "enjoyment", "date", "topThen", "worstFail", "video", "notes"] as const;
 const equal = (a: Entry[], b: Entry[]) =>
   a.length === b.length && a.every((e, i) => FIELDS.every(field => e[field] === b[i][field]));
 
