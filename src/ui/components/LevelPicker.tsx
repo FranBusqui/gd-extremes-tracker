@@ -1,29 +1,27 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { isLegacy, type Level } from "../lib/entries";
+import type { Level, Lists } from "../../domain/entries";
 
 interface Props {
   value: string;
   onChange: (name: string) => void;
-  aredl: Level[];
-  pointercrate: Level[];
+  lists: Lists;
 }
 
 const optionId = (level: Level) => `level-${level.id}`;
 
 /** Buscador de niveles. No usa <datalist> porque Chrome muestra 512 opciones como máximo. */
-export function LevelPicker({ value, onChange, aredl, pointercrate }: Props) {
+export function LevelPicker({ value, onChange, lists: { aredl, pointercrate } }: Props) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const list = useRef<HTMLUListElement>(null);
 
   const query = value.trim().toLowerCase();
   const matches = (level: Level) => level.name.toLowerCase().includes(query);
-  const known = new Set(aredl.map(l => l.level_id));
-  const current = open
-    ? [...aredl.filter(l => !isLegacy(l)), ...pointercrate.filter(l => !known.has(l.level_id))].filter(matches)
-    : [];
-  const legacy = open ? aredl.filter(isLegacy).filter(matches) : [];
-  const options = [...current, ...legacy];
+  const known = new Set(aredl.map(l => l.levelId));
+  const ranked = open ? aredl.filter(l => !l.legacy && matches(l)) : [];
+  const onlyPointercrate = open ? pointercrate.filter(l => !known.has(l.levelId) && matches(l)) : [];
+  const legacy = open ? aredl.filter(l => l.legacy && matches(l)) : [];
+  const options = [...ranked, ...onlyPointercrate, ...legacy];
   const expanded = options.length > 0;
   const activeLevel = options[active];
   const activeId = activeLevel && optionId(activeLevel);
@@ -58,9 +56,9 @@ export function LevelPicker({ value, onChange, aredl, pointercrate }: Props) {
     }
   }
 
-  const option = (level: Level) => (
+  const option = (level: Level, position = "—") => (
     <li key={level.id} id={optionId(level)} role="option" aria-selected={level === activeLevel} onClick={() => pick(level)}>
-      <span>{level.status === "MainList" ? `#${level.position}` : "—"}</span>
+      <span>{position}</span>
       {level.name}
     </li>
   );
@@ -81,9 +79,10 @@ export function LevelPicker({ value, onChange, aredl, pointercrate }: Props) {
       </label>
       {/* preventDefault: el campo conserva el foco al hacer clic en la lista */}
       <ul id="levels" ref={list} role="listbox" aria-label="Niveles" hidden={!expanded} onMouseDown={ev => ev.preventDefault()}>
-        {current.map(option)}
+        {ranked.map(level => option(level, `#${level.position}`))}
+        {onlyPointercrate.map(level => option(level))}
         {legacy.length > 0 && <li className="legacy" role="presentation">legacy</li>}
-        {legacy.map(option)}
+        {legacy.map(level => option(level))}
       </ul>
     </div>
   );

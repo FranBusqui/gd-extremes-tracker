@@ -1,13 +1,15 @@
 import { useRef, type ChangeEvent } from "react";
-import { parseBackup, type Entry } from "../lib/entries";
-import { saveEntries } from "../lib/store";
+import { parseBackup, writeBackup } from "../../application/backup";
+import type { Entry } from "../../domain/entries";
+import { useTracker } from "../TrackerContext";
 
 export function Backup({ entries }: { entries: Entry[] }) {
+  const tracker = useTracker();
   const file = useRef<HTMLInputElement>(null);
 
   function download() {
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(entries, null, 2)], { type: "application/json" }));
+    a.href = URL.createObjectURL(new Blob([writeBackup(entries)], { type: "application/json" }));
     a.download = "extremes.json";
     a.click();
     URL.revokeObjectURL(a.href);
@@ -20,7 +22,7 @@ export function Backup({ entries }: { entries: Entry[] }) {
     try {
       const next = parseBackup(await chosen.text());
       if (entries.length && !confirm(`Esto reemplaza tus ${entries.length} niveles por los ${next.length} de la copia. ¿Continuar?`)) return;
-      saveEntries(next);
+      tracker.replaceEntries(next);
     } catch (err) {
       alert(`No pude cargar la copia: ${(err as Error).message}`);
     } finally {

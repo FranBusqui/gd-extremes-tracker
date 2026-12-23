@@ -1,13 +1,12 @@
 import { useState } from "react";
-import { GD_RELEASE, today } from "../lib/dates";
-import { findLevel, isLegacy, move, type Entry, type Level } from "../lib/entries";
-import { patchEntry, saveEntries } from "../lib/store";
+import { findLevel, type Entry, type Level, type Lists } from "../../domain/entries";
+import { GD_RELEASE, today } from "../dates";
+import { useTracker } from "../TrackerContext";
 import { CellInput } from "./CellInput";
 
 interface Props {
   entries: Entry[];
-  aredl: Level[];
-  pointercrate: Level[];
+  lists: Lists;
   onDate: (name: string, date: string) => void;
 }
 
@@ -48,10 +47,11 @@ function compare(a: Row, b: Row, { value, descending }: Column) {
 
 function PositionCell({ level, missing }: { level?: Level; missing: string }) {
   if (!level) return <td className="none">{missing}</td>;
-  return isLegacy(level) ? <td className="none">Legacy</td> : <td>#{level.position}</td>;
+  return level.legacy ? <td className="none">Legacy</td> : <td>#{level.position}</td>;
 }
 
-export function EntriesTable({ entries, aredl, pointercrate, onDate }: Props) {
+export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate }: Props) {
+  const tracker = useTracker();
   const [sort, setSort] = useState<SortKey>("mine");
   const [dragged, setDragged] = useState<number | null>(null);
   const [over, setOver] = useState<number | null>(null);
@@ -78,7 +78,7 @@ export function EntriesTable({ entries, aredl, pointercrate, onDate }: Props) {
       <td>
         <CellInput
           className={field} type="number" aria-label={label} {...limits} value={row.entry[field]}
-          onCommit={value => patchEntry(name, { [field]: value === null ? null : Number(value) })}
+          onCommit={value => tracker.updateEntry(name, { [field]: value === null ? null : Number(value) })}
         />
       </td>
     );
@@ -114,7 +114,7 @@ export function EntriesTable({ entries, aredl, pointercrate, onDate }: Props) {
                 onDrop={ev => {
                   if (dragged === null) return;
                   ev.preventDefault();
-                  saveEntries(move(entries, dragged, index));
+                  tracker.moveEntry(dragged, index);
                   endDrag();
                 }}
               >
@@ -133,7 +133,7 @@ export function EntriesTable({ entries, aredl, pointercrate, onDate }: Props) {
                   <CellInput
                     className="rank" type="number" min={1} max={entries.length} required
                     aria-label={`Puesto de ${name} en mi top`} value={index + 1}
-                    onCommit={value => saveEntries(move(entries, index, Number(value) - 1))}
+                    onCommit={value => tracker.moveEntry(index, Number(value) - 1)}
                   />
                 </td>
                 <td className="name">{name}</td>
@@ -147,7 +147,7 @@ export function EntriesTable({ entries, aredl, pointercrate, onDate }: Props) {
                     className="date" type="date" min={GD_RELEASE} max={today()}
                     aria-label={`Fecha en que completaste ${name}`} value={entry.date}
                     onCommit={date => {
-                      patchEntry(name, { date });
+                      tracker.updateEntry(name, { date });
                       if (date) onDate(name, date);
                     }}
                   />
@@ -155,7 +155,7 @@ export function EntriesTable({ entries, aredl, pointercrate, onDate }: Props) {
                 <td>
                   <button
                     className="del" aria-label={`Quitar ${name}`}
-                    onClick={() => confirm(`¿Quitar ${name} de tu lista?`) && saveEntries(entries.toSpliced(index, 1))}
+                    onClick={() => confirm(`¿Quitar ${name} de tu lista?`) && tracker.removeEntry(name)}
                   >
                     Quitar
                   </button>

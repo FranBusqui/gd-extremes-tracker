@@ -1,0 +1,40 @@
+import { findLevel, insertAt, move, positionAt, type Entry } from "./entries";
+
+const aredl = [
+  { id: "a", name: "A", position: 1, levelId: 10, legacy: false },
+  { id: "b2", name: "B (2P)", position: 2, levelId: 20, legacy: false },
+  { id: "b1", name: "B (Solo)", position: 3, levelId: 20, legacy: false },
+];
+const entry = (name: string, levelId: number | null = null): Entry =>
+  ({ name, levelId, attempts: null, enjoyment: null, date: null, topThen: null });
+const a = entry("A"), b = entry("b (solo)", 20), x = entry("X");
+
+test("findLevel busca por nombre y después por levelId", () => {
+  expect(findLevel(aredl, b)?.position).toBe(3);
+  expect(findLevel(aredl, { name: "Renombrado", levelId: 10 })?.position).toBe(1);
+  expect(findLevel(aredl, x)).toBeUndefined();
+});
+
+test("insertAt ubica el nivel según la AREDL", () => {
+  expect(insertAt([b], a, aredl)).toEqual([a, b]);
+  expect(insertAt([x, a], b, aredl)).toEqual([x, a, b]);
+  expect(insertAt([a, b], x, aredl)).toEqual([a, b, x]);
+});
+
+test("move reordena y respeta los límites", () => {
+  expect(move([1, 2, 3], 0, 2)).toEqual([2, 3, 1]);
+  expect(move([1, 2, 3], 2, 0)).toEqual([3, 1, 2]);
+  expect(move([1, 2, 3], 0, 99)).toEqual([2, 3, 1]);
+});
+
+test("positionAt devuelve el puesto de esa fecha", () => {
+  const history = [
+    { position: null, at: new Date("2026-09-01T12:00:00Z") }, // pasó a legacy
+    { position: 30, at: new Date("2026-06-10T12:00:00Z") },
+    { position: 20, at: new Date("2026-01-10T12:00:00Z") },
+  ];
+  expect(positionAt(history, "2026-01-01")).toBeNull(); // todavía no estaba en la lista
+  expect(positionAt(history, "2026-03-01")).toBe(20);
+  expect(positionAt(history, "2026-06-11")).toBe(30);
+  expect(positionAt(history, "2026-10-01")).toBeNull();
+});

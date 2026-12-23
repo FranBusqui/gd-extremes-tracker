@@ -1,0 +1,46 @@
+import { useState, type FormEvent } from "react";
+import type { Lists } from "../../domain/entries";
+import { GD_RELEASE, today } from "../dates";
+import { useTracker } from "../TrackerContext";
+import { LevelPicker } from "./LevelPicker";
+
+interface Props {
+  lists: Lists;
+  onDate: (name: string, date: string) => void;
+}
+
+export function AddForm({ lists, onDate }: Props) {
+  const tracker = useTracker();
+  const [name, setName] = useState("");
+
+  function submit(ev: FormEvent<HTMLFormElement>) {
+    ev.preventDefault();
+    const form = ev.currentTarget;
+    const data = new FormData(form);
+    const text = (field: string) => (data.get(field) as string) || null;
+    const number = (field: string) => (text(field) === null ? null : Number(text(field)));
+
+    const draft = { name: name.trim(), attempts: number("attempts"), enjoyment: number("enjoyment"), date: text("date") };
+    if (!draft.name) return;
+    const added = tracker.addEntry(draft, lists);
+    if (added.result === "duplicate") return alert(`${added.name} ya está en tu lista.`);
+    if (added.result === "unknown") {
+      if (!confirm(`No encontré "${added.name}" en la AREDL ni en el top 150 de Pointercrate. ¿Agregarlo igual?`)) return;
+      tracker.addEntry(draft, lists, true);
+    }
+    if (draft.date) onDate(added.name, draft.date);
+    form.reset();
+    setName("");
+    form.querySelector("input")?.focus();
+  }
+
+  return (
+    <form id="add" onSubmit={submit}>
+      <LevelPicker value={name} onChange={setName} lists={lists} />
+      <label>Intentos <input name="attempts" type="number" min="1" /></label>
+      <label>Enjoyment (0–100) <input name="enjoyment" type="number" min="0" max="100" step="any" /></label>
+      <label>Completado el <input name="date" type="date" min={GD_RELEASE} max={today()} /></label>
+      <button>Agregar</button>
+    </form>
+  );
+}
