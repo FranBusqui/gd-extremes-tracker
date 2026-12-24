@@ -14,6 +14,11 @@ export function useProblem() {
   return useSyncExternalStore(subscribe, problem);
 }
 
+export function useGoals() {
+  const { subscribe, goals } = useTracker();
+  return useSyncExternalStore(subscribe, goals);
+}
+
 export function useEntries() {
   const { subscribe, entries } = useTracker();
   return useSyncExternalStore(subscribe, entries);

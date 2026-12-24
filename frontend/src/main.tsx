@@ -8,6 +8,7 @@ import { loadHttpEntries } from "./infrastructure/httpEntries";
 import { httpLevelSource } from "./infrastructure/httpLevelSource";
 import { createLocalStorageEntries } from "./infrastructure/localStorageEntries";
 import { App } from "./ui/App";
+import { GoalsPage } from "./ui/GoalsPage";
 import { OrderPage } from "./ui/OrderPage";
 import { ProfilePage } from "./ui/ProfilePage";
 import { StatsPage } from "./ui/StatsPage";
@@ -48,6 +49,7 @@ async function openList() {
   }
   render(repository, stats ? <StatsPage notice={notice} />
     : query.has("ordenar") ? <OrderPage notice={notice} />
+    : query.has("pendientes") ? <GoalsPage notice={notice} />
     : <App session={session} notice={notice} />);
 }
 

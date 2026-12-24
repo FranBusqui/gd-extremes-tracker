@@ -5,7 +5,7 @@ import { AddForm } from "./components/AddForm";
 import { Backup } from "./components/Backup";
 import { EntriesTable } from "./components/EntriesTable";
 import { ProblemAlert } from "./components/ProblemAlert";
-import { useEntries, useTracker } from "./TrackerContext";
+import { useEntries, useGoals, useTracker } from "./TrackerContext";
 import { useLists } from "./useLists";
 import { useRecords } from "./useRecords";
 
@@ -18,6 +18,7 @@ interface Props {
 export function App({ session, notice }: Props) {
   const tracker = useTracker();
   const entries = useEntries();
+  const goals = useGoals();
   const [status, setStatus] = useState("Cargando las listas…");
   const lists = useLists(setStatus);
   const { records, complete, setSubmissions } = useRecords(session.user, lists);
@@ -39,6 +40,7 @@ export function App({ session, notice }: Props) {
           <p id="count">
             {entries.length} {entries.length === 1 ? "completado" : "completados"}
             {entries.length > 0 && <> · <a href="?estadisticas">Ver estadísticas</a> · <a href="?ordenar">Ordenar</a></>}
+            {" · "}<a href="?pendientes">Pendientes{goals.length > 0 && ` (${goals.length})`}</a>
           </p>
         </div>
         <Backup entries={entries} />
