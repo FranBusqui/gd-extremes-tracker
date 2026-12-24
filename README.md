@@ -2,6 +2,8 @@
 
 Página para llevar la cuenta de los extreme demons de Geometry Dash que completaste: intentos, worst fail, enjoyment, fecha, una nota, el link al video, tu lista personal y el puesto de cada nivel en la [AREDL](https://aredl.net) y en [Pointercrate](https://pointercrate.com), hoy y cuando lo completaste.
 
+También lleva tus pendientes: los niveles que estás jugando, con tu progreso, y los que quieres pasarte. No se ven en el perfil público.
+
 Con una cuenta (Discord) la lista se guarda en el servidor, se pueden importar los niveles que la AREDL ya te reconoce y se puede publicar un perfil. Sin cuenta, la lista se guarda en el navegador.
 
 ## Puesta en marcha
@@ -63,6 +65,7 @@ Dos proyectos, `frontend/` y `backend/`, y cada uno sigue Clean Architecture por
 | Dónde entra un nivel nuevo, o cómo se busca el puesto de una fecha | `frontend/src/domain/entries.ts` |
 | Qué pasa al agregar o importar niveles | `frontend/src/application/tracker.ts` |
 | La página para ordenar la lista | `frontend/src/ui/OrderPage.tsx` |
+| Los pendientes | `frontend/src/domain/goals.ts` (reglas) y `frontend/src/ui/GoalsPage.tsx` (página) |
 | Una columna de la tabla | `frontend/src/ui/components/EntriesTable.tsx` |
 | El perfil público | `frontend/src/ui/ProfilePage.tsx` |
 | Las estadísticas | `frontend/src/domain/stats.ts` (cuentas) y `frontend/src/ui/components/Stats.tsx` (gráficos); la página es `StatsPage.tsx` |
