@@ -41,7 +41,7 @@ export function HomePage({ session, notice }: Props) {
           <h1>Mis extreme demons</h1>
           <p id="count">
             {entries.length} {entries.length === 1 ? "completado" : "completados"}
-            {entries.length > 0 && <> · <a href="?estadisticas">Ver estadísticas</a> · <a href="?ordenar">Ordenar</a></>}
+            {entries.length > 0 && <> · <a href="?estadisticas">Ver estadísticas</a> · <a href="?ordenar">Ordenar</a> · <a href="?calidad">Calidad</a></>}
             {" · "}<a href="?pendientes">Pendientes{goals.length > 0 && ` (${goals.length})`}</a>
           </p>
         </div>

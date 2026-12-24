@@ -73,9 +73,11 @@ main.narrow { max-width: 860px; }
 .order li { scroll-margin: 60px; }
 /* En el celular no se arrastra, y el tier ya se ve en el color de la fila. */
 @media (max-width: 600px) { .order .tier, .order .grab > :first-child { display: none; } .order .rank { width: 56px; } }
-.goals table { min-width: 760px; }
-.goals th { font-size: .875rem; color: var(--muted); }
-.goals tbody th { padding-top: 16px; text-align: left; color: var(--ink); }
+.compact table { min-width: 760px; }
+.compact th { font-size: .875rem; color: var(--muted); }
+.compact tbody th { padding-top: 16px; text-align: left; color: var(--ink); }
+.compact td input { border-color: var(--line); } /* para ver dónde se escribe */
+.total { font-size: 1.1rem; }
 .none { color: var(--muted); }
 #empty { padding: 32px 16px; margin: 0; text-align: center; }
 @media (max-width: 800px) { form, form.short { grid-template-columns: 1fr 1fr; } .combo { grid-column: 1 / -1; } }

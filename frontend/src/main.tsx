@@ -20,6 +20,7 @@ import { TrackerContext } from "./list/presentation/TrackerContext";
 import { httpProfiles } from "./profile/infrastructure/httpProfiles";
 import { ProfilePage } from "./profile/presentation/ProfilePage";
 import { ProfilesContext } from "./profile/presentation/ProfilesContext";
+import { QualityPage } from "./quality/presentation/QualityPage";
 import { httpRecords } from "./records/infrastructure/httpRecords";
 import { RecordsContext } from "./records/presentation/RecordsContext";
 import { StatsPage } from "./stats/presentation/StatsPage";
@@ -71,6 +72,7 @@ async function openList() {
   render(repository, stats ? <StatsPage notice={notice} />
     : query.has("ordenar") ? <OrderPage notice={notice} />
     : query.has("pendientes") ? <GoalsPage notice={notice} />
+    : query.has("calidad") ? <QualityPage notice={notice} />
     : <HomePage session={session} notice={notice} />);
 }
 

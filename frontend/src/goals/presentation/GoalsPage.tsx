@@ -68,7 +68,7 @@ export function GoalsPage({ notice }: { notice: string }) {
       <ProblemAlert />
       <GoalForm lists={lists} />
       <p id="status" role="status">{status}</p>
-      <div className="scroll goals">
+      <div className="scroll compact">
         {goals.length > 0 ? (
           <table>
             <thead>
