@@ -35,14 +35,18 @@ form button { background: var(--accent); border-color: var(--accent); color: var
 #status { min-height: 1.45em; margin: 12px 0; font-size: .875rem; }
 .scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
 table { width: 100%; min-width: 1420px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-th, td { padding: 8px; text-align: left; white-space: nowrap; }
+th, td { padding: 8px; text-align: center; white-space: nowrap; }
+th[data-sort=name], td.name { text-align: left; }
 tr + tr td { border-top: 1px solid var(--line); }
 thead { border-bottom: 1px solid var(--line); }
 th button { border: 0; padding: 4px 0; font-size: .875rem; color: var(--muted); }
 th[aria-sort] button { color: var(--accent); text-decoration: underline; text-underline-offset: 5px; }
-td input { width: 100px; background: none; border-color: transparent; }
+td input { width: 100px; background: none; border-color: transparent; text-align: inherit; }
+/* Las flechas ocupan lugar aunque no se vean, y descentran el número. */
+td input[type=number] { appearance: textfield; }
+td input::-webkit-inner-spin-button { appearance: none; margin: 0; }
 td input:hover, td input:focus { border-color: var(--line); background: var(--bg); }
-td input[type=date] { width: 150px; }
+td input[type=date] { width: 150px; padding-right: 17px; }
 .rank { width: 84px; font-size: 1.5rem; padding: 2px 8px; }
 .handle[draggable=false] { color: transparent; cursor: default; }
 .handle { cursor: grab; color: var(--muted); padding: 8px 4px; user-select: none; }

@@ -39,14 +39,14 @@ interface Column {
 }
 
 const COLUMNS = {
-  mine: { label: "Mi top", value: r => r.index },
+  mine: { label: "Top", title: "Tu orden personal", value: r => r.index },
   name: { label: "Nivel", value: r => r.entry.name.toLowerCase() },
   tier: { label: "Tier", title: "Dificultad según la NLW", value: r => tierRank(r.aredl?.tier) },
   aredl: { label: "AREDL", value: r => r.aredl?.position },
   topThen: { label: "Al completarlo", title: "Puesto en la AREDL cuando lo completaste", value: r => r.entry.topThen ?? r.estimate },
   pointercrate: { label: "Pointercrate", value: r => r.pointercrate?.position },
   record: {
-    label: "Récord", title: "Estado de tu récord en la AREDL",
+    label: "Estado", title: "Estado de tu récord en la AREDL",
     value: r => (r.record ? Object.keys(RECORD_LABELS).indexOf(r.record.status) : null),
   },
   attempts: { label: "Intentos", descending: true, value: r => r.entry.attempts },
@@ -158,7 +158,7 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
                 <td>
                   {readOnly ? <span className="rank">{index + 1}</span> : <CellInput
                     className="rank" type="number" min={1} max={entries.length} required
-                    aria-label={`Puesto de ${name} en mi top`} value={index + 1}
+                    aria-label={`Puesto de ${name} en tu top`} value={index + 1}
                     onCommit={value => tracker.moveEntry(index, Number(value) - 1)}
                   />}
                 </td>
