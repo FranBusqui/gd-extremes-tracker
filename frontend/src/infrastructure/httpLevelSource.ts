@@ -1,5 +1,6 @@
 import type { LevelSource } from "../application/ports";
-import type { Level } from "../domain/entries";
+import type { FirstLevel, Level } from "../domain/entries";
+import firstList from "./aredlFirstList.json";
 import { getJson } from "./http";
 import { fetchListworthyTiers } from "./listworthySheet";
 
@@ -38,6 +39,10 @@ function remember(key: string, levels: Level[]) {
 
 export const httpLevelSource: LevelSource = {
   // En sessionStorage y no en localStorage: un puesto de hace días se guardaría como el de hoy.
+  // Sale del historial de la AREDL y no cambia más. Orden: el del 16/8/2022; fechas: las de verificación.
+  // En 23 niveles esa fecha era posterior (una reverificación) y se estimó con los de id parecido.
+  firstList: firstList as unknown as FirstLevel[],
+
   last: () => ({ aredl: read("aredl"), pointercrate: read("pointercrate") }),
 
   async aredl() {

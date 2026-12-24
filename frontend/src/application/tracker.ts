@@ -1,4 +1,4 @@
-import { findLevel, insertAt, move, positionAt, same, toDay, type Entry, type Lists } from "../domain/entries";
+import { AREDL_START, findLevel, insertAt, move, positionAt, same, toDay, type Entry, type Lists } from "../domain/entries";
 import type { AccountService, EntryRepository, LevelSource } from "./ports";
 
 const HISTORY_BATCH = 5; // historiales pedidos a la vez, para no sobrecargar a la AREDL
@@ -15,7 +15,7 @@ export function createTracker(repository: EntryRepository, levels: LevelSource, 
   /** El puesto que tenía el nivel en su fecha, o null si no tenía. Lanza si la AREDL no responde. */
   async function positionThen(entry: Entry, { aredl }: Lists) {
     const level = findLevel(aredl, entry);
-    return level && entry.date ? positionAt(await levels.history(level), entry.date) : null;
+    return level && entry.date && entry.date >= AREDL_START ? positionAt(await levels.history(level), entry.date) : null;
   }
 
   return {
@@ -63,6 +63,7 @@ export function createTracker(repository: EntryRepository, levels: LevelSource, 
       }
       if (find(name)?.date !== date) return "outdated"; // se quitó o cambió de fecha mientras tanto
       updateEntry(name, { topThen });
+      if (date < AREDL_START) return "too-early";
       if (failed) return "unavailable";
       return topThen === null ? "unranked" : "recorded";
     },
@@ -115,6 +116,7 @@ export function createTracker(repository: EntryRepository, levels: LevelSource, 
     },
 
     lastLists: levels.last,
+    firstList: levels.firstList,
 
     /** Una lista que no responde no impide cargar la otra: vuelve como undefined. */
     async loadLists(): Promise<Partial<Lists>> {

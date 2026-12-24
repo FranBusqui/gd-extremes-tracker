@@ -31,6 +31,7 @@ npm run dev --prefix frontend     # página, en otra: http://localhost:5173
 ## De dónde salen los datos
 
 - Puestos, historial y niveles completados: API de la [AREDL](https://api.aredl.net/v2/docs).
+- Puestos anteriores al 16/8/2022, cuando empieza el historial de la AREDL: se estiman (se ven con «≈») con su primera lista y la fecha en que se verificó cada nivel. Esa lista está en `frontend/src/infrastructure/aredlFirstList.json`.
 - Top 150 de Pointercrate: su [API](https://pointercrate.com/documentation/demons).
 - Tiers: los de la NLW vienen con la AREDL; los del top 150, de la planilla pública [Listworthy Extreme Demons](https://docs.google.com/spreadsheets/d/15YvW2rRQKlkNpdFMTaRt9CWefDkng6BSh6xRDXSw9r8). Los colores son los de [nlwgd.ca](https://nlwgd.ca).
 

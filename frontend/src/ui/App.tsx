@@ -31,6 +31,7 @@ export function App({ session, notice }: Props) {
     const result = await tracker.recordPositionThen(name, date, lists);
     const byHand = 'Puedes escribirlo a mano en "Al completarlo".';
     if (result === "recorded") setStatus("");
+    if (result === "too-early") setStatus(`Antes del 16/8/2022 la AREDL no existía: si ${name} está en la lista, su puesto se muestra estimado, con ≈. ${byHand}`);
     if (result === "unranked") setStatus(`La AREDL no tiene un puesto de ${name} para esa fecha. ${byHand}`);
     if (result === "unavailable") setStatus(`No pude consultar el historial de ${name}. ${byHand}`);
   }

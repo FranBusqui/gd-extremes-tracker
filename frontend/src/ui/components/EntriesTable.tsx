@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { findLevel, type Entry, type Level, type Lists } from "../../domain/entries";
+import { AREDL_START, estimatePosition, findLevel, type Entry, type Level, type Lists } from "../../domain/entries";
 import { GD_RELEASE, today } from "../dates";
 import { tierRank, tierStyle } from "../tiers";
 import { useTracker } from "../TrackerContext";
@@ -20,6 +20,8 @@ interface Row {
   index: number;
   aredl?: Level;
   pointercrate?: Level;
+  /** Puesto aproximado al completarlo, si fue antes de la AREDL y no hay uno escrito a mano. */
+  estimate: number | null;
 }
 
 interface Column {
@@ -34,7 +36,7 @@ const COLUMNS = {
   name: { label: "Nivel", value: r => r.entry.name.toLowerCase() },
   tier: { label: "Tier", title: "Dificultad según la NLW", value: r => tierRank(r.aredl?.tier) },
   aredl: { label: "AREDL", value: r => r.aredl?.position },
-  topThen: { label: "Al completarlo", title: "Puesto en la AREDL cuando lo completaste", value: r => r.entry.topThen },
+  topThen: { label: "Al completarlo", title: "Puesto en la AREDL cuando lo completaste", value: r => r.entry.topThen ?? r.estimate },
   pointercrate: { label: "Pointercrate", value: r => r.pointercrate?.position },
   attempts: { label: "Intentos", descending: true, value: r => r.entry.attempts },
   worstFail: { label: "Worst fail (%)", title: "El porcentaje más alto en el que moriste", descending: true, value: r => r.entry.worstFail },
@@ -63,9 +65,12 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
   const [over, setOver] = useState<number | null>(null);
 
   const rows: Row[] = entries
-    .map((entry, index) => ({
-      entry, index, aredl: findLevel(aredl, entry), pointercrate: findLevel(pointercrate, entry),
-    }))
+    .map((entry, index) => {
+      const level = findLevel(aredl, entry);
+      const estimate = level && entry.topThen === null && entry.date && entry.date < AREDL_START
+        ? estimatePosition(level, entry.date, aredl, tracker.firstList) : null;
+      return { entry, index, aredl: level, pointercrate: findLevel(pointercrate, entry), estimate };
+    })
     .sort((a, b) => compare(a, b, COLUMNS[sort]));
 
   function endDrag() {
@@ -80,11 +85,13 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
 
   function numberCell(row: Row, field: "attempts" | "worstFail" | "enjoyment" | "topThen", label: string, limits: { min: number; max?: number; step?: string }) {
     const { name } = row.entry;
-    if (readOnly) return <td>{row.entry[field]?.toLocaleString("es") ?? "—"}</td>;
+    const estimate = field === "topThen" && row.estimate !== null ? `≈ ${row.estimate}` : undefined;
+    const title = estimate && "Estimado: la AREDL todavía no existía";
+    if (readOnly) return <td title={title} className={estimate && "none"}>{estimate ?? row.entry[field]?.toLocaleString("es") ?? "—"}</td>;
     return (
       <td>
         <CellInput
-          className={field} type="number" aria-label={label} {...limits} value={row.entry[field]}
+          className={field} type="number" aria-label={label} placeholder={estimate} title={title} {...limits} value={row.entry[field]}
           onCommit={value => tracker.updateEntry(name, { [field]: value === null ? null : Number(value) })}
         />
       </td>

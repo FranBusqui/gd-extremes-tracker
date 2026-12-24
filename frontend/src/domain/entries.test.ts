@@ -1,4 +1,4 @@
-import { findLevel, insertAt, move, positionAt, type Entry } from "./entries";
+import { estimatePosition, findLevel, insertAt, move, positionAt, type Entry } from "./entries";
 
 const aredl = [
   { id: "a", name: "A", position: 1, levelId: 10 },
@@ -37,4 +37,19 @@ test("positionAt devuelve el puesto de esa fecha", () => {
   expect(positionAt(history, "2026-03-01")).toBe(20);
   expect(positionAt(history, "2026-06-11")).toBe(30);
   expect(positionAt(history, "2026-10-01")).toBeNull();
+});
+
+test("estimatePosition cuenta los más difíciles que ya estaban verificados", () => {
+  const first = [[1, "2021-01-01"], [2, "2017-01-01"], [3, "2016-01-01"]] as const;
+  const level = (levelId: number, position: number, legacy = false) =>
+    ({ id: String(levelId), name: String(levelId), position, levelId, legacy, tier: null });
+  const later = level(9, 3), last = level(8, 9), legacy = level(7, 10, true);
+  const list = [level(1, 1), level(2, 2), later, level(3, 4), last, legacy];
+  const estimate = (l: typeof later, date: string) => estimatePosition(l, date, list, first);
+  expect(estimate(list[3], "2016-06-01")).toBe(1);
+  expect(estimate(list[3], "2018-01-01")).toBe(2);
+  expect(estimate(list[3], "2022-01-01")).toBe(3);
+  expect(estimate(later, "2018-01-01")).toBe(2); // se agregó después: toma el lugar del 3
+  expect(estimate(last, "2022-01-01")).toBe(4); // más fácil que toda la primera lista
+  expect(estimate(legacy, "2022-01-01")).toBeNull();
 });

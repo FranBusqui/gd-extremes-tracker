@@ -1,4 +1,4 @@
-import type { CompletedLevel, Entry, Level, Lists, PositionChange } from "../domain/entries";
+import type { CompletedLevel, Entry, FirstLevel, Level, Lists, PositionChange } from "../domain/entries";
 
 // Lo que la aplicación necesita del exterior. infrastructure/ lo implementa.
 
@@ -20,6 +20,8 @@ export interface EntryRepository {
 export interface LevelSource {
   /** Las últimas listas que llegaron en esta pestaña, o vacías: para mostrar algo mientras cargan las nuevas. */
   last(): Lists;
+  /** La primera lista de la AREDL (AREDL_START), del más difícil al más fácil. */
+  firstList: readonly FirstLevel[];
   aredl(): Promise<Level[]>;
   /** Solo el top 150. */
   pointercrate(): Promise<Level[]>;

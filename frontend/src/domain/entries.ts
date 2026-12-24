@@ -40,6 +40,12 @@ export interface PositionChange {
   at: Date;
 }
 
+/** Desde este día la AREDL tiene historial. Para una fecha anterior solo se puede estimar. */
+export const AREDL_START = "2022-08-16";
+
+/** Un nivel de la primera lista de la AREDL: su id en el juego y cuándo se verificó (AAAA-MM-DD). */
+export type FirstLevel = readonly [levelId: number, verified: string];
+
 /** Un nivel que la AREDL le reconoce al usuario. */
 export interface CompletedLevel {
   name: string;
@@ -91,4 +97,19 @@ export function move<T>(items: T[], from: number, to: number) {
 export function positionAt(history: PositionChange[], date: string) {
   const end = new Date(`${date}T23:59:59.999`);
   return history.find(change => change.at <= end)?.position ?? null;
+}
+
+/**
+ * Puesto aproximado antes de que existiera la AREDL: cuántos niveles más difíciles de su primera lista ya estaban
+ * verificados ese día. Un nivel que se agregó después toma el lugar del siguiente más fácil que sí estaba.
+ */
+export function estimatePosition(level: Level, date: string, aredl: Level[], firstList: readonly FirstLevel[]) {
+  const placeOf = ({ levelId }: Level) => firstList.findIndex(([id]) => id === levelId);
+  let place = placeOf(level);
+  if (place < 0) {
+    if (level.legacy) return null;
+    const easier = aredl.find(l => l.position > level.position && placeOf(l) >= 0);
+    place = easier ? placeOf(easier) : firstList.length;
+  }
+  return firstList.slice(0, place).filter(([, verified]) => verified <= date).length + 1;
 }

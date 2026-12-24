@@ -32,7 +32,7 @@ export function AccountBar({ session: { user, loginAvailable }, lists, setStatus
         setStatus("Tu cuenta de Discord no tiene un perfil en la AREDL.");
       } else {
         const { added, failed } = imported;
-        setStatus((added ? `Niveles agregados: ${added}. Completa los intentos y el enjoyment en la tabla.` : "No había niveles nuevos en la AREDL.") +
+        setStatus((added ? `Niveles agregados: ${added}. Completa los intentos y el enjoyment, y corrige la fecha si la de la AREDL no es la real.` : "No había niveles nuevos en la AREDL.") +
           (failed ? ` No pude averiguar el puesto de ${failed}: vuelve a importar para reintentar.` : ""));
       }
     } catch {

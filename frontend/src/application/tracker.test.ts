@@ -10,7 +10,7 @@ function setup(source: Partial<LevelSource> = {}, completedLevels: AccountServic
   let saved: Entry[] = [];
   const tracker = createTracker(
     { get: () => saved, save: next => { saved = next; }, problem: () => null, subscribe: () => () => {} },
-    { last: () => lists, aredl: async () => lists.aredl, pointercrate: async () => lists.pointercrate, history: async () => [], ...source },
+    { last: () => lists, firstList: [], aredl: async () => lists.aredl, pointercrate: async () => lists.pointercrate, history: async () => [], ...source },
     { completedLevels } as AccountService,
   );
   return { tracker, saved: () => saved, summary: () => saved.map(e => [e.name, e.topThen]) };
@@ -44,8 +44,10 @@ test("recordPositionThen guarda el puesto de la fecha", async () => {
   tracker.addEntry(draft("Tartarus", "2026-02-05"), lists);
   expect(await tracker.recordPositionThen("Tartarus", "2026-02-05", lists)).toBe("recorded");
   expect(summary()).toEqual([["Tartarus", 120]]);
+  tracker.updateEntry("Tartarus", { date: "2022-09-15" });
+  expect(await tracker.recordPositionThen("Tartarus", "2022-09-15", lists)).toBe("unranked");
   tracker.updateEntry("Tartarus", { date: "2020-01-01" });
-  expect(await tracker.recordPositionThen("Tartarus", "2020-01-01", lists)).toBe("unranked");
+  expect(await tracker.recordPositionThen("Tartarus", "2020-01-01", lists)).toBe("too-early");
   expect(summary()).toEqual([["Tartarus", null]]);
 });
 
