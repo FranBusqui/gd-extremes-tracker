@@ -9,10 +9,12 @@ import { httpLevelSource } from "./infrastructure/httpLevelSource";
 import { createLocalStorageEntries } from "./infrastructure/localStorageEntries";
 import { App } from "./ui/App";
 import { ProfilePage } from "./ui/ProfilePage";
+import { StatsPage } from "./ui/StatsPage";
 import { TrackerContext } from "./ui/TrackerContext";
 import "./ui/styles.css";
 
 const query = new URLSearchParams(location.search);
+const stats = query.has("estadisticas");
 const local = createLocalStorageEntries();
 
 function render(repository: EntryRepository, page: ReactNode) {
@@ -43,9 +45,9 @@ async function openList() {
   } catch {
     notice = "No pude conectar con el servidor. Esta es la lista guardada en este navegador, no la de tu cuenta.";
   }
-  render(repository, <App session={session} notice={notice} />);
+  render(repository, stats ? <StatsPage notice={notice} /> : <App session={session} notice={notice} />);
 }
 
 const profileId = query.get("perfil");
-if (profileId) render(local, <ProfilePage id={profileId} />);
+if (profileId) render(local, <ProfilePage id={profileId} stats={stats} />);
 else openList();

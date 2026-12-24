@@ -62,6 +62,7 @@ Dos proyectos, `frontend/` y `backend/`, y cada uno sigue Clean Architecture por
 | Qué pasa al agregar o importar niveles | `frontend/src/application/tracker.ts` |
 | Una columna de la tabla | `frontend/src/ui/components/EntriesTable.tsx` |
 | El perfil público | `frontend/src/ui/ProfilePage.tsx` |
+| Las estadísticas | `frontend/src/domain/stats.ts` (cuentas) y `frontend/src/ui/components/Stats.tsx` (gráficos); la página es `StatsPage.tsx` |
 | Los colores de los tiers de la NLW | `frontend/src/ui/tiers.ts` |
 | De dónde salen los tiers del top 150 | `frontend/src/infrastructure/listworthySheet.ts` |
 | Colores y tamaños | `frontend/src/ui/styles.css` |

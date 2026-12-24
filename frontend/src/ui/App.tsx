@@ -40,7 +40,10 @@ export function App({ session, notice }: Props) {
       <header>
         <div>
           <h1>Mis extreme demons</h1>
-          <p id="count">{entries.length} {entries.length === 1 ? "completado" : "completados"}</p>
+          <p id="count">
+            {entries.length} {entries.length === 1 ? "completado" : "completados"}
+            {entries.length > 0 && <> · <a href="?estadisticas">Ver estadísticas</a></>}
+          </p>
         </div>
         <Backup entries={entries} />
       </header>
