@@ -1,28 +1,49 @@
-// Único lugar que conoce todas las capas: elige las implementaciones y arranca la página.
+// Único lugar que conoce todos los bloques y sus capas: elige las implementaciones y arranca la página.
 import { StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import type { EntryRepository, Session } from "./application/ports";
-import { createTracker } from "./application/tracker";
-import { httpAccount } from "./infrastructure/httpAccount";
-import { loadHttpEntries } from "./infrastructure/httpEntries";
-import { httpLevelSource } from "./infrastructure/httpLevelSource";
-import { createLocalStorageEntries } from "./infrastructure/localStorageEntries";
-import { App } from "./ui/App";
-import { GoalsPage } from "./ui/GoalsPage";
-import { OrderPage } from "./ui/OrderPage";
-import { ProfilePage } from "./ui/ProfilePage";
-import { StatsPage } from "./ui/StatsPage";
-import { TrackerContext } from "./ui/TrackerContext";
-import "./ui/styles.css";
+import type { Session } from "./account/application/ports";
+import { httpAccount } from "./account/infrastructure/httpAccount";
+import { AccountContext } from "./account/presentation/AccountContext";
+import { createGoals } from "./goals/application/goals";
+import { GoalsContext } from "./goals/presentation/GoalsContext";
+import { GoalsPage } from "./goals/presentation/GoalsPage";
+import { HomePage } from "./home/presentation/HomePage";
+import { createLevels } from "./levels/application/levels";
+import { httpLevelSource } from "./levels/infrastructure/httpLevelSource";
+import { LevelsContext } from "./levels/presentation/LevelsContext";
+import type { EntryRepository } from "./list/application/ports";
+import { createTracker } from "./list/application/tracker";
+import { loadHttpEntries } from "./list/infrastructure/httpEntries";
+import { createLocalStorageEntries } from "./list/infrastructure/localStorageEntries";
+import { OrderPage } from "./list/presentation/OrderPage";
+import { TrackerContext } from "./list/presentation/TrackerContext";
+import { httpProfiles } from "./profile/infrastructure/httpProfiles";
+import { ProfilePage } from "./profile/presentation/ProfilePage";
+import { ProfilesContext } from "./profile/presentation/ProfilesContext";
+import { httpRecords } from "./records/infrastructure/httpRecords";
+import { RecordsContext } from "./records/presentation/RecordsContext";
+import { StatsPage } from "./stats/presentation/StatsPage";
+import "./shared/presentation/styles.css";
 
 const query = new URLSearchParams(location.search);
 const stats = query.has("estadisticas");
 const local = createLocalStorageEntries();
 
 function render(repository: EntryRepository, page: ReactNode) {
+  const tracker = createTracker(repository, httpLevelSource, httpRecords);
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
-      <TrackerContext value={createTracker(repository, httpLevelSource, httpAccount)}>{page}</TrackerContext>
+      <LevelsContext value={createLevels(httpLevelSource)}>
+        <RecordsContext value={httpRecords}>
+          <TrackerContext value={tracker}>
+            <GoalsContext value={createGoals(tracker)}>
+              <ProfilesContext value={httpProfiles}>
+                <AccountContext value={httpAccount}>{page}</AccountContext>
+              </ProfilesContext>
+            </GoalsContext>
+          </TrackerContext>
+        </RecordsContext>
+      </LevelsContext>
     </StrictMode>,
   );
 }
@@ -50,7 +71,7 @@ async function openList() {
   render(repository, stats ? <StatsPage notice={notice} />
     : query.has("ordenar") ? <OrderPage notice={notice} />
     : query.has("pendientes") ? <GoalsPage notice={notice} />
-    : <App session={session} notice={notice} />);
+    : <HomePage session={session} notice={notice} />);
 }
 
 const profileId = query.get("perfil");
