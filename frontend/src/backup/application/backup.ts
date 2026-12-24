@@ -29,11 +29,13 @@ export function parseBackup(text: string): { entries: Entry[]; goals?: Goal[] } 
   const entries = parseLevels(Array.isArray(data) ? data : data?.entries, e => {
     if (!optional(e.enjoyment, 100) ||
         !optionalInt(e.topThen) || !optionalDate(e.date) || !optional(e.worstFail, 100) ||
+        !optional(e.gameplay, 100) || !optional(e.decoration, 100) || !optional(e.song, 100) ||
         !optionalText(e.notes) || !optionalText(e.video) || (e.video != null && !isVideoUrl(e.video)))
       return null;
     return {
       enjoyment: e.enjoyment ?? null, date: e.date ?? null, topThen: e.topThen ?? null,
       worstFail: e.worstFail ?? null, video: e.video ?? null, notes: e.notes ?? null,
+      gameplay: e.gameplay ?? null, decoration: e.decoration ?? null, song: e.song ?? null,
     };
   });
   const goals = data.goals === undefined ? undefined

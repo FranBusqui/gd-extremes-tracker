@@ -15,11 +15,16 @@ export interface Entry {
   /** Dirección http(s) del video. */
   video: string | null;
   notes: string | null;
+  /** Puntajes de calidad, de 0 a 100. */
+  gameplay: number | null;
+  decoration: number | null;
+  song: number | null;
 }
 
 /** Un nivel del que todavía no se anotó nada. Un campo nuevo se agrega acá y ya lo tienen todos. */
 export const EMPTY: Omit<Entry, "name"> = {
   levelId: null, attempts: null, enjoyment: null, date: null, topThen: null, worstFail: null, video: null, notes: null,
+  gameplay: null, decoration: null, song: null,
 };
 
 /** Lugar inicial en la lista personal: el que le correspondería según la AREDL. */
