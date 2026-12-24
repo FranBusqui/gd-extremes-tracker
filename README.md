@@ -33,7 +33,7 @@ npm run dev --prefix frontend     # página, en otra: http://localhost:5173
 ## De dónde salen los datos
 
 - Puestos, historial y niveles completados: API de la [AREDL](https://api.aredl.net/v2/docs).
-- Puestos anteriores al 16/8/2022, cuando empieza el historial de la AREDL: se estiman (se ven con «≈») con su primera lista y la fecha en que se verificó cada nivel. Esa lista está en `frontend/src/infrastructure/aredlFirstList.json`.
+- Puestos anteriores al 16/8/2022, cuando empieza el historial de la AREDL: se estiman (se ven con «≈») con su primera lista y la fecha en que se verificó cada nivel. Esa lista está en `frontend/src/levels/infrastructure/aredlFirstList.json`.
 - Estado de cada récord: los aprobados salen del perfil público de la AREDL. Los pendientes y rechazados solo los ve su dueño, con una API key propia que va directo del navegador a la AREDL y no se guarda.
 - Top 150 de Pointercrate: su [API](https://pointercrate.com/documentation/demons).
 - Tiers: los de la NLW vienen con la AREDL; los del top 150, de la planilla pública [Listworthy Extreme Demons](https://docs.google.com/spreadsheets/d/15YvW2rRQKlkNpdFMTaRt9CWefDkng6BSh6xRDXSw9r8). Los colores son los de [nlwgd.ca](https://nlwgd.ca).
@@ -49,32 +49,56 @@ npm run check --prefix backend    # revisa los tipos
 
 ## Arquitectura
 
-Dos proyectos, `frontend/` y `backend/`, y cada uno sigue Clean Architecture por dentro. Una prueba (`architecture.test.ts`) falla si una capa importa de otra que no le corresponde.
+Dos proyectos, `frontend/` y `backend/`. Dentro de `src/`, cada función tiene su carpeta (un bloque), y cada bloque sigue Clean Architecture por dentro:
 
-| Capa | En `frontend/src/` | En `backend/src/` | Puede importar de |
+```
+src/
+├── list/
+│   ├── domain/           reglas, sin saber de React, HTTP ni SQL
+│   ├── application/      lo que se puede hacer, y qué necesita del exterior (ports.ts)
+│   ├── infrastructure/   cómo se consigue: APIs, base de datos, navegador
+│   └── presentation/     por dónde se usa: pantallas de React o rutas HTTP
+├── goals/
+│   └── …
+```
+
+Un bloque solo tiene las capas que necesita. `main.tsx` y `main.ts` conectan los bloques y arrancan.
+
+| Bloque | Qué es | `frontend/` | `backend/` |
 |---|---|---|---|
-| `domain/` | Reglas de la lista: orden, búsqueda, puesto en una fecha | Qué es un usuario y su lista | nada |
-| `application/` | Lo que se puede hacer (`tracker.ts`) y lo que necesita del exterior (`ports.ts`) | Cuentas, sesiones y perfiles (`accounts.ts`), y `ports.ts` | `domain` |
-| `infrastructure/` | APIs, servidor propio y `localStorage` | PostgreSQL, Discord y la AREDL | `domain`, `application` |
-| `ui/` / `http/` | Componentes de React, textos y estilos | Rutas, cookies y validación | `domain`, `application` |
+| `shared` | Lo que usan varios bloques: fechas, HTTP, base de datos, estilos | sí | sí |
+| `levels` | Los niveles de la AREDL y Pointercrate: puestos, historial, tiers y el buscador | sí | |
+| `records` | Los récords del usuario en la AREDL | sí | sí |
+| `list` | Los niveles completados: tabla, orden, importación y guardado | sí | sí |
+| `goals` | Los pendientes. Se guardan junto con la lista, así que su tipo está en `list` y el servidor los trata ahí | sí | |
+| `stats` | Las estadísticas | sí | |
+| `backup` | La copia de seguridad | sí | |
+| `profile` | El perfil público | sí | sí |
+| `account` | La cuenta: Discord, sesión y eliminarla | sí | sí |
+| `home` | La página principal, que junta a los demás | sí | |
 
-`main.tsx` y `main.ts` conectan las capas y arrancan.
+Dos reglas, que vigila una prueba en cada proyecto (`architecture.test.ts`):
+
+- **Capas:** `domain` no importa de ninguna otra; `application`, solo de `domain`; `infrastructure` y `presentation`, de las dos, pero nunca una de la otra.
+- **Bloques:** están ordenados en esa prueba, y cada uno solo importa de los anteriores. Un bloque nuevo se agrega ahí.
 
 | Quiero cambiar… | Voy a… |
 |---|---|
-| Dónde entra un nivel nuevo, o cómo se busca el puesto de una fecha | `frontend/src/domain/entries.ts` |
-| Qué pasa al agregar o importar niveles | `frontend/src/application/tracker.ts` |
-| La página para ordenar la lista | `frontend/src/ui/OrderPage.tsx` |
-| Los pendientes | `frontend/src/domain/goals.ts` (reglas) y `frontend/src/ui/GoalsPage.tsx` (página) |
-| Una columna de la tabla | `frontend/src/ui/components/EntriesTable.tsx` |
-| El perfil público | `frontend/src/ui/ProfilePage.tsx` |
-| Las estadísticas | `frontend/src/domain/stats.ts` (cuentas) y `frontend/src/ui/components/Stats.tsx` (gráficos); la página es `StatsPage.tsx` |
-| Los colores de los tiers de la NLW | `frontend/src/ui/tiers.ts` |
-| De dónde salen los tiers del top 150 | `frontend/src/infrastructure/listworthySheet.ts` |
-| Colores y tamaños | `frontend/src/ui/styles.css` |
-| Cómo se sincroniza la lista con el servidor | `frontend/src/infrastructure/httpEntries.ts` |
-| Una ruta de la API o qué datos acepta | `backend/src/http/app.ts` |
-| Las consultas a la base | `backend/src/infrastructure/postgres.ts` |
+| Dónde entra un nivel nuevo | `frontend/src/list/domain/entries.ts` |
+| Cómo se busca o se estima el puesto de una fecha | `frontend/src/levels/domain/levels.ts` |
+| Qué pasa al agregar niveles | `frontend/src/list/application/tracker.ts` |
+| Qué pasa al importarlos de la AREDL | `frontend/src/list/application/imports.ts` |
+| Una columna de la tabla | `frontend/src/list/presentation/EntriesTable.tsx` |
+| La página para ordenar la lista | `frontend/src/list/presentation/OrderPage.tsx` |
+| Los pendientes | `frontend/src/goals/` |
+| El perfil público | `frontend/src/profile/presentation/ProfilePage.tsx` |
+| Las estadísticas | `frontend/src/stats/domain/stats.ts` (cuentas) y `frontend/src/stats/presentation/Stats.tsx` (gráficos) |
+| Los colores de los tiers de la NLW | `frontend/src/levels/presentation/tiers.ts` |
+| De dónde salen los tiers del top 150 | `frontend/src/levels/infrastructure/listworthySheet.ts` |
+| Colores y tamaños | `frontend/src/shared/presentation/styles.css` |
+| Cómo se sincroniza la lista con el servidor | `frontend/src/list/infrastructure/httpEntries.ts` |
+| Una ruta de la API o qué datos acepta | `presentation/routes.ts` del bloque, en `backend/src/` |
+| Las consultas a la base | `infrastructure/postgres….ts` del bloque, en `backend/src/` |
 | Las tablas | un archivo nuevo en `backend/migrations/`; los ya aplicados no se editan |
 
-Un campo nuevo de la lista se agrega en los dos `domain/`, en el esquema de `app.ts`, en `postgres.ts`, en una migración, y en `backup.ts`, `tracker.ts`, `httpEntries.ts` y `localStorageEntries.ts` del frontend.
+Un campo nuevo de la lista se agrega en el bloque `list` de los dos proyectos (`entries.ts`, `tracker.ts`, `imports.ts`, `httpEntries.ts` y `localStorageEntries.ts`; `list.ts`, `routes.ts` y `postgresLists.ts`), en `goals.ts` y `backup.ts` del frontend, y en una migración.
