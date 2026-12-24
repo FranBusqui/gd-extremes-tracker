@@ -1,7 +1,10 @@
-import { AREDL_START, findLevel, insertAt, move, positionAt, same, toDay, type Entry, type Lists } from "../domain/entries";
+import { AREDL_START, findLevel, insertAt, move, positionAt, same, toDay, type Entry, type Level, type Lists } from "../domain/entries";
+import type { Records } from "../domain/records";
 import type { AccountService, EntryRepository, LevelSource } from "./ports";
 
 const HISTORY_BATCH = 5; // historiales pedidos a la vez, para no sobrecargar a la AREDL
+
+type OnProgress = (done: number, total: number) => void;
 
 export type Draft = Pick<Entry, "name" | "attempts" | "enjoyment" | "date" | "worstFail">;
 
@@ -18,6 +21,49 @@ export function createTracker(repository: EntryRepository, levels: LevelSource, 
     return level && entry.date && entry.date >= AREDL_START ? positionAt(await levels.history(level), entry.date) : null;
   }
 
+  /**
+   * Agrega los niveles que faltan, con el puesto que tenían en su fecha.
+   * De los que ya están en la lista solo completa la fecha si falta: no pisa nada escrito a mano.
+   */
+  async function importLevels(imported: Pick<Entry, "name" | "levelId" | "date" | "video">[], lists: Lists, onProgress: OnProgress) {
+    // Por el nombre oficial: el guardado puede ser anterior a un cambio de nombre.
+    const officialName = (e: Entry) => (findLevel(lists.aredl, e)?.name ?? e.name).trim().toLowerCase();
+    let entries = repository.get();
+    const known = new Map(entries.map(e => [officialName(e), e.name]));
+    const dates = new Map<string, string>();
+    let added = 0;
+    for (const { name, levelId, date, video } of imported) {
+      const existing = known.get(name.trim().toLowerCase());
+      if (date) dates.set(existing ?? name, date);
+      if (existing !== undefined) continue;
+      entries = insertAt(entries, {
+        name, levelId, attempts: null, enjoyment: null, date, topThen: null, worstFail: null, video, notes: null,
+      }, lists.aredl);
+      known.set(name.trim().toLowerCase(), name);
+      added++;
+    }
+    entries = entries.map(e => (e.date === null && dates.has(e.name) ? { ...e, date: dates.get(e.name)!, topThen: null } : e));
+    repository.save(entries);
+
+    // También reintenta los que quedaron sin puesto en una importación anterior.
+    const missing = entries.filter(e => e.topThen === null && e.date !== null && dates.get(e.name) === e.date);
+    let failed = 0;
+    for (let i = 0; i < missing.length; i += HISTORY_BATCH) {
+      onProgress(i, missing.length);
+      const batch = missing.slice(i, i + HISTORY_BATCH);
+      const results = await Promise.allSettled(batch.map(e => positionThen(e, lists)));
+      const found = new Map<string, number>();
+      results.forEach((r, j) => {
+        if (r.status === "rejected") failed++;
+        else if (r.value !== null) found.set(batch[j].name, r.value);
+      });
+      // Se relee la lista: pudo editarse mientras tanto.
+      if (found.size) repository.save(repository.get().map(e =>
+        (found.has(e.name) && e.topThen === null && e.date === dates.get(e.name) ? { ...e, topThen: found.get(e.name)! } : e)));
+    }
+    return { added, failed };
+  }
+
   return {
     entries: repository.get,
     problem: repository.problem,
@@ -27,6 +73,9 @@ export function createTracker(repository: EntryRepository, levels: LevelSource, 
     setPublic: accounts.setPublic,
     deleteAccount: accounts.deleteAccount,
     profile: accounts.profile,
+    completedLevels: accounts.completedLevels,
+    fetchSubmissions: accounts.fetchSubmissions,
+    savedSubmissions: accounts.savedSubmissions,
     updateEntry,
 
     /** Un nivel que no está en ninguna lista solo se agrega con allowUnknown. */
@@ -68,51 +117,20 @@ export function createTracker(repository: EntryRepository, levels: LevelSource, 
       return topThen === null ? "unranked" : "recorded";
     },
 
-    /**
-     * Trae los niveles que la AREDL le reconoce al usuario, con su fecha y el puesto de entonces.
-     * De los que ya están en la lista solo completa la fecha si falta: no pisa nada escrito a mano.
-     */
-    async importCompleted(lists: Lists, onProgress: (done: number, total: number) => void) {
+    /** Trae los niveles que la AREDL le reconoce al usuario. */
+    async importCompleted(lists: Lists, onProgress: OnProgress) {
       const completed = await accounts.completedLevels();
       if (!completed) return { result: "no-profile" } as const;
+      const imported = completed.map(l => ({ name: l.name, levelId: l.levelId, date: toDay(l.achievedAt), video: null }));
+      return { result: "imported", ...await importLevels(imported, lists, onProgress) } as const;
+    },
 
-      // Por el nombre oficial: el guardado puede ser anterior a un cambio de nombre.
-      const officialName = (e: Entry) => (findLevel(lists.aredl, e)?.name ?? e.name).trim().toLowerCase();
-      let entries = repository.get();
-      const known = new Map(entries.map(e => [officialName(e), e.name]));
-      const dates = new Map<string, string>();
-      let added = 0;
-      for (const { name, levelId, achievedAt } of completed) {
-        const date = toDay(achievedAt);
-        const existing = known.get(name.trim().toLowerCase());
-        dates.set(existing ?? name, date);
-        if (existing !== undefined) continue;
-        entries = insertAt(entries, {
-          name, levelId, attempts: null, enjoyment: null, date, topThen: null, worstFail: null, video: null, notes: null,
-        }, lists.aredl);
-        known.set(name.trim().toLowerCase(), name);
-        added++;
-      }
-      entries = entries.map(e => (e.date === null && dates.has(e.name) ? { ...e, date: dates.get(e.name)!, topThen: null } : e));
-      repository.save(entries);
-
-      // También reintenta los que quedaron sin puesto en una importación anterior.
-      const missing = entries.filter(e => e.topThen === null && e.date !== null && dates.get(e.name) === e.date);
-      let failed = 0;
-      for (let i = 0; i < missing.length; i += HISTORY_BATCH) {
-        onProgress(i, missing.length);
-        const batch = missing.slice(i, i + HISTORY_BATCH);
-        const results = await Promise.allSettled(batch.map(e => positionThen(e, lists)));
-        const found = new Map<string, number>();
-        results.forEach((r, j) => {
-          if (r.status === "rejected") failed++;
-          else if (r.value !== null) found.set(batch[j].name, r.value);
-        });
-        // Se relee la lista: pudo editarse mientras tanto.
-        if (found.size) repository.save(repository.get().map(e =>
-          (found.has(e.name) && e.topThen === null && e.date === dates.get(e.name) ? { ...e, topThen: found.get(e.name)! } : e)));
-      }
-      return { result: "imported", added, failed } as const;
+    /** Agrega niveles elegidos entre los que el usuario envió a la AREDL, con su video y su fecha. */
+    importRecords(chosen: Level[], records: Records, lists: Lists, onProgress: OnProgress) {
+      return importLevels(chosen.map(({ id, name, levelId }) => {
+        const { date = null, video = null } = records.get(id) ?? {};
+        return { name, levelId, date, video };
+      }), lists, onProgress);
     },
 
     lastLists: levels.last,

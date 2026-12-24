@@ -1,4 +1,5 @@
 import type { CompletedLevel, Entry, FirstLevel, Level, Lists, PositionChange } from "../domain/entries";
+import type { Submission } from "../domain/records";
 
 // Lo que la aplicación necesita del exterior. infrastructure/ lo implementa.
 
@@ -55,6 +56,13 @@ export interface AccountService {
   deleteAccount(): Promise<void>;
   /** null: el usuario no tiene perfil en la AREDL. */
   completedLevels(): Promise<CompletedLevel[] | null>;
+  /**
+   * Todos los récords que el usuario envió a la AREDL, también los pendientes y rechazados.
+   * Necesita una API key suya, que no se guarda. null: la AREDL no la aceptó.
+   */
+  fetchSubmissions(userId: string, apiKey: string): Promise<Submission[] | null>;
+  /** Los de la última consulta en este navegador, o null si no hubo ninguna. */
+  savedSubmissions(userId: string): Submission[] | null;
   /** null: no existe o es privado. */
   profile(id: string): Promise<Profile | null>;
 }

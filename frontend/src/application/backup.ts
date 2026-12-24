@@ -1,4 +1,4 @@
-import { same, type Entry } from "../domain/entries";
+import { isVideoUrl, same, type Entry } from "../domain/entries";
 
 export const writeBackup = (entries: Entry[]) => JSON.stringify(entries, null, 2);
 
@@ -15,7 +15,7 @@ export function parseBackup(text: string): Entry[] {
     if (typeof e?.name !== "string" || !e.name.trim() || e.name.length > 200 ||
         !optionalInt(e.attempts) || !optional(e.enjoyment, 100) || !optionalInt(e.levelId) ||
         !optionalInt(e.topThen) || !optionalDate(e.date) || !optional(e.worstFail, 100) ||
-        !optionalText(e.notes) || !optionalText(e.video) || (e.video != null && !/^https?:\/\/\S+$/.test(e.video)))
+        !optionalText(e.notes) || !optionalText(e.video) || (e.video != null && !isVideoUrl(e.video)))
       throw new Error(`el nivel ${i + 1} tiene datos inválidos`);
     if (data.findIndex(o => typeof o?.name === "string" && same(o.name, e.name)) !== i)
       throw new Error(`"${e.name}" está repetido`);

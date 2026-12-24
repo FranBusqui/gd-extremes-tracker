@@ -7,8 +7,8 @@ export class HttpError extends Error {
   }
 }
 
-export async function getJson<T>(url: string): Promise<T> {
-  const res = await fetch(url);
+export async function getJson<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, init);
   if (!res.ok) throw new HttpError(res.status, url);
   return res.json();
 }

@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { AREDL_START, estimatePosition, findLevel, type Entry, type Level, type Lists } from "../../domain/entries";
+import type { Records } from "../../domain/records";
 import { GD_RELEASE, today } from "../dates";
 import { tierRank, tierStyle } from "../tiers";
 import { useTracker } from "../TrackerContext";
 import { CellInput } from "./CellInput";
+import { RECORD_LABELS, RecordBadge } from "./RecordBadge";
 import { TierBadge } from "./TierBadge";
 
 interface Props {
@@ -12,6 +14,10 @@ interface Props {
   onDate?: (name: string, date: string) => void;
   /** Para perfiles: muestra los datos sin poder editarlos. */
   readOnly?: boolean;
+  /** Estado de cada récord en la AREDL. undefined: no se muestra. null: todavía no se sabe. */
+  records?: Records | null;
+  /** false: solo se conocen los aprobados. */
+  recordsComplete?: boolean;
 }
 
 interface Row {
@@ -22,6 +28,7 @@ interface Row {
   pointercrate?: Level;
   /** Puesto aproximado al completarlo, si fue antes de la AREDL y no hay uno escrito a mano. */
   estimate: number | null;
+  record: ReturnType<Records["get"]>;
 }
 
 interface Column {
@@ -38,6 +45,10 @@ const COLUMNS = {
   aredl: { label: "AREDL", value: r => r.aredl?.position },
   topThen: { label: "Al completarlo", title: "Puesto en la AREDL cuando lo completaste", value: r => r.entry.topThen ?? r.estimate },
   pointercrate: { label: "Pointercrate", value: r => r.pointercrate?.position },
+  record: {
+    label: "Récord", title: "Estado de tu récord en la AREDL",
+    value: r => (r.record ? Object.keys(RECORD_LABELS).indexOf(r.record.status) : null),
+  },
   attempts: { label: "Intentos", descending: true, value: r => r.entry.attempts },
   worstFail: { label: "Worst fail (%)", title: "El porcentaje más alto en el que moriste", descending: true, value: r => r.entry.worstFail },
   enjoyment: { label: "Enjoyment", descending: true, value: r => r.entry.enjoyment },
@@ -58,7 +69,7 @@ function PositionCell({ level, missing }: { level?: Level; missing: string }) {
   return level.legacy ? <td className="none">Legacy</td> : <td>#{level.position}</td>;
 }
 
-export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, readOnly = false }: Props) {
+export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, readOnly = false, records, recordsComplete = false }: Props) {
   const tracker = useTracker();
   const [sort, setSort] = useState<SortKey>("mine");
   const [dragged, setDragged] = useState<number | null>(null);
@@ -69,7 +80,7 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
       const level = findLevel(aredl, entry);
       const estimate = level && entry.topThen === null && entry.date && entry.date < AREDL_START
         ? estimatePosition(level, entry.date, aredl, tracker.firstList) : null;
-      return { entry, index, aredl: level, pointercrate: findLevel(pointercrate, entry), estimate };
+      return { entry, index, aredl: level, pointercrate: findLevel(pointercrate, entry), estimate, record: records?.get(level?.id ?? "") };
     })
     .sort((a, b) => compare(a, b, COLUMNS[sort]));
 
@@ -104,7 +115,7 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
         <thead>
           <tr>
             {!readOnly && <th />}
-            {(Object.entries(COLUMNS) as [SortKey, Column][]).map(([key, { label, title, descending }]) => (
+            {(Object.entries(COLUMNS) as [SortKey, Column][]).filter(([key]) => key !== "record" || records !== undefined).map(([key, { label, title, descending }]) => (
               <th key={key} data-sort={key} aria-sort={key !== sort ? undefined : descending ? "descending" : "ascending"}>
                 <button title={title} onClick={() => setSort(key)}>{label}</button>
               </th>
@@ -172,6 +183,7 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
                 <PositionCell level={row.aredl} missing="—" />
                 {numberCell(row, "topThen", `Puesto de ${name} al completarlo`, { min: 1 })}
                 <PositionCell level={row.pointercrate} missing={pointercrate.length ? "Fuera del 150" : "—"} />
+                {records !== undefined && <td>{records ? <RecordBadge record={row.record} complete={recordsComplete} /> : "—"}</td>}
                 {numberCell(row, "attempts", `Intentos en ${name}`, { min: 1 })}
                 {numberCell(row, "worstFail", `Worst fail en ${name}`, { min: 0, max: 100, step: "any" })}
                 {numberCell(row, "enjoyment", `Enjoyment de ${name}`, { min: 0, max: 100, step: "any" })}

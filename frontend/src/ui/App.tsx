@@ -6,6 +6,7 @@ import { Backup } from "./components/Backup";
 import { EntriesTable } from "./components/EntriesTable";
 import { useEntries, useProblem, useTracker } from "./TrackerContext";
 import { useLists } from "./useLists";
+import { useRecords } from "./useRecords";
 
 const PROBLEMS: Record<SaveProblem, string> = {
   offline: "No pude guardar los últimos cambios. Sigo intentando; no cierres la página.",
@@ -26,6 +27,7 @@ export function App({ session, notice }: Props) {
   const problem = useProblem();
   const [status, setStatus] = useState("Cargando las listas…");
   const lists = useLists(setStatus);
+  const { records, complete, setSubmissions } = useRecords(session.user, lists);
 
   async function recordPositionThen(name: string, date: string) {
     const result = await tracker.recordPositionThen(name, date, lists);
@@ -48,12 +50,12 @@ export function App({ session, notice }: Props) {
         </div>
         <Backup entries={entries} />
       </header>
-      <AccountBar session={session} lists={lists} setStatus={setStatus} />
+      <AccountBar session={session} lists={lists} setStatus={setStatus} records={records ?? null} recordsComplete={complete} onSubmissions={setSubmissions} />
       {notice && <p className="alert">{notice}</p>}
       <p className="alert" role="alert">{problem && PROBLEMS[problem]}</p>
       <AddForm lists={lists} onDate={recordPositionThen} />
       <p id="status" role="status">{status}</p>
-      <EntriesTable entries={entries} lists={lists} onDate={recordPositionThen} />
+      <EntriesTable entries={entries} lists={lists} onDate={recordPositionThen} records={records} recordsComplete={complete} />
     </main>
   );
 }

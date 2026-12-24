@@ -53,6 +53,9 @@ export interface CompletedLevel {
   achievedAt: Date;
 }
 
+/** Solo http(s), sin espacios: el perfil público lo muestra como enlace. */
+export const isVideoUrl = (text: string) => text.length <= 500 && /^https?:\/\/\S+$/.test(text);
+
 /** AAAA-MM-DD en hora local. */
 export const toDay = (date: Date) => date.toLocaleDateString("sv");
 

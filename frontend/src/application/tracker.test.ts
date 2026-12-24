@@ -109,3 +109,18 @@ test("importCompleted retoma los puestos que fallaron", async () => {
 test("importCompleted avisa si no hay perfil en la AREDL", async () => {
   expect(await setup().tracker.importCompleted(lists, () => {})).toEqual({ result: "no-profile" });
 });
+
+test("importRecords agrega los elegidos con su video y su fecha, y completa la de los que ya estaban", async () => {
+  const { tracker, saved } = setup({ history: async () => [{ position: 100, at: new Date("2026-01-01") }] });
+  const [tartarus, bloodbath] = lists.aredl;
+  const records = new Map([
+    [tartarus.id, { status: "pending", note: null, video: "https://youtu.be/x", date: "2026-03-01" }],
+    [bloodbath.id, { status: "approved", note: null, video: null, date: "2026-02-05" }],
+  ] as const);
+  tracker.addEntry({ ...draft("Bloodbath"), attempts: 500 }, lists);
+  expect(await tracker.importRecords([bloodbath, tartarus], records, lists, () => {})).toEqual({ added: 1, failed: 0 });
+  expect(saved()).toMatchObject([
+    { name: "Tartarus", date: "2026-03-01", topThen: 100, video: "https://youtu.be/x" },
+    { name: "Bloodbath", attempts: 500, date: "2026-02-05", topThen: 100, video: null },
+  ]);
+});

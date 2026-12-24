@@ -1,11 +1,20 @@
 import type { AccountService, Profile, Session } from "../application/ports";
+import { fetchSubmissions, forgetSubmissions, savedSubmissions } from "./aredlSubmissions";
 import { getJson, orNull, send } from "./http";
 
 export const httpAccount: AccountService = {
   session: () => getJson<Session>("/api/me"),
-  logout: async () => void await send("POST", "/api/auth/logout"),
+  async logout() {
+    await send("POST", "/api/auth/logout");
+    forgetSubmissions();
+  },
   setPublic: async isPublic => void await send("PATCH", "/api/me", { isPublic }),
-  deleteAccount: async () => void await send("DELETE", "/api/me"),
+  async deleteAccount() {
+    await send("DELETE", "/api/me");
+    forgetSubmissions();
+  },
+  fetchSubmissions,
+  savedSubmissions,
 
   async completedLevels() {
     const levels = await orNull(getJson<{ name: string; levelId: number; achievedAt: string }[]>("/api/me/completed"));

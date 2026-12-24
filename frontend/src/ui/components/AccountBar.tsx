@@ -1,16 +1,23 @@
 import { useState } from "react";
 import type { Session } from "../../application/ports";
-import type { Lists } from "../../domain/entries";
+import type { Level, Lists } from "../../domain/entries";
+import type { Records, RecordStatus, Submission } from "../../domain/records";
 import { useTracker } from "../TrackerContext";
 import { DeleteAccount } from "./DeleteAccount";
+import { RECORD_LABELS } from "./RecordBadge";
+import { SubmissionsDialog } from "./SubmissionsDialog";
 
 interface Props {
   session: Session;
   lists: Lists;
   setStatus: (text: string) => void;
+  records: Records | null;
+  /** false: solo se conocen los récords aprobados. */
+  recordsComplete: boolean;
+  onSubmissions: (submissions: Submission[]) => void;
 }
 
-export function AccountBar({ session: { user, loginAvailable }, lists, setStatus }: Props) {
+export function AccountBar({ session: { user, loginAvailable }, lists, setStatus, records, recordsComplete, onSubmissions }: Props) {
   const tracker = useTracker();
   const [importing, setImporting] = useState(false);
   const [isPublic, setIsPublic] = useState(user?.isPublic ?? false);
@@ -22,12 +29,23 @@ export function AccountBar({ session: { user, loginAvailable }, lists, setStatus
     </div>
   );
 
+  const showProgress = (done: number, total: number) =>
+    setStatus(`Buscando en qué puesto estaba cada nivel: ${done} de ${total}…`);
+
+  async function addRecords(chosen: Level[]) {
+    setImporting(true);
+    const { added, failed } = await tracker.importRecords(chosen, records!, lists, showProgress);
+    setStatus((added ? `Niveles agregados: ${added}.` : "Fechas completadas.") +
+      " Corrige en la tabla las fechas que no sean el día en que lo completaste." +
+      (failed ? ` No pude averiguar el puesto de ${failed}: usa «Importar de la AREDL» para reintentar.` : ""));
+    setImporting(false);
+  }
+
   async function importLevels() {
     setImporting(true);
     setStatus("Buscando tus niveles en la AREDL…");
     try {
-      const imported = await tracker.importCompleted(lists, (done, total) =>
-        setStatus(`Buscando en qué puesto estaba cada nivel: ${done} de ${total}…`));
+      const imported = await tracker.importCompleted(lists, showProgress);
       if (imported.result === "no-profile") {
         setStatus("Tu cuenta de Discord no tiene un perfil en la AREDL.");
       } else {
@@ -40,6 +58,14 @@ export function AccountBar({ session: { user, loginAvailable }, lists, setStatus
     } finally {
       setImporting(false);
     }
+  }
+
+  function showSubmissions(submissions: Submission[]) {
+    onSubmissions(submissions);
+    const counts = (Object.entries(RECORD_LABELS) as [RecordStatus, string][])
+      .map(([status, label]) => [label, submissions.filter(s => s.status === status).length] as const)
+      .filter(([, count]) => count);
+    setStatus(`Envíos en la AREDL: ${submissions.length}. ${counts.map(([label, count]) => `${label}: ${count}`).join(" · ")}`);
   }
 
   async function changePublic(next: boolean) {
@@ -66,6 +92,10 @@ export function AccountBar({ session: { user, loginAvailable }, lists, setStatus
       {user.avatarUrl && <img className="avatar" src={user.avatarUrl} alt="" />}
       <strong>{user.name}</strong>
       <button onClick={importLevels} disabled={importing || !lists.aredl.length}>Importar de la AREDL</button>
+      <SubmissionsDialog
+        userId={user.id} lists={lists} records={records} complete={recordsComplete} disabled={importing}
+        onLoad={showSubmissions} onAdd={addRecords}
+      />
       <label>
         <input type="checkbox" checked={isPublic} onChange={ev => changePublic(ev.target.checked)} />
         Perfil público
