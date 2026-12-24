@@ -6,7 +6,7 @@ const LAYERS: Record<string, string[]> = {
   presentation: ["domain", "application", "react"],
 };
 // De abajo hacia arriba: un bloque solo puede importar de sí mismo y de los anteriores.
-const BLOCKS = ["shared", "levels", "records", "list", "goals", "stats", "backup", "profile", "account", "home"];
+const BLOCKS = ["shared", "levels", "records", "list", "goals", "quality", "stats", "backup", "profile", "account", "home"];
 
 const files = import.meta.glob<string>("./*/**/*.{ts,tsx}", { query: "?raw", import: "default", eager: true });
 
