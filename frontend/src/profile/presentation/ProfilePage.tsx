@@ -1,11 +1,17 @@
 import { useEffect, useState } from "react";
+import { GoalsTable } from "../../goals/presentation/GoalsTable";
 import { useLists } from "../../levels/presentation/useLists";
 import { EntriesTable } from "../../list/presentation/EntriesTable";
+import { QualityTable } from "../../quality/presentation/QualityTable";
 import { Stats, Summary } from "../../stats/presentation/Stats";
 import type { Profile } from "../application/ports";
 import { useProfiles } from "./ProfilesContext";
 
-export function ProfilePage({ id, stats }: { id: string; stats: boolean }) {
+/** Cada vista por su nombre en la dirección: ?perfil=<id>&calidad. La lista no lleva nombre. */
+const VIEWS = { "": "Lista", estadisticas: "Estadísticas", calidad: "Calidad", pendientes: "Pendientes" };
+
+export function ProfilePage({ id, query }: { id: string; query: URLSearchParams }) {
+  const view = Object.keys(VIEWS).find(name => query.has(name)) ?? "";
   const profiles = useProfiles();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [message, setMessage] = useState("Cargando el perfil…");
@@ -23,7 +29,7 @@ export function ProfilePage({ id, stats }: { id: string; stats: boolean }) {
   }, [profiles, id]);
 
   return (
-    <main>
+    <main className={view === "calidad" || view === "pendientes" ? "narrow" : undefined}>
       <a className="back" href={location.pathname}>Ir a mi lista</a>
       {message && <p role="status">{message}</p>}
       {profile && <>
@@ -31,9 +37,18 @@ export function ProfilePage({ id, stats }: { id: string; stats: boolean }) {
           {profile.avatarUrl && <img className="avatar" src={profile.avatarUrl} alt="" />}
           <h1>{profile.name}</h1>
         </header>
-        <a className="back" href={stats ? `?perfil=${id}` : `?perfil=${id}&estadisticas`}>{stats ? "Ver la lista" : "Ver estadísticas"}</a>
+        <nav className="views" aria-label="Partes del perfil">
+          {Object.entries(VIEWS).map(([name, label]) => (
+            <a key={name} href={`?perfil=${id}${name && `&${name}`}`} aria-current={name === view ? "page" : undefined}>
+              {label}{name === "pendientes" && profile.goals.length > 0 && ` (${profile.goals.length})`}
+            </a>
+          ))}
+        </nav>
         <p id="status" role="status">{status}</p>
-        {stats ? <Stats entries={profile.entries} lists={lists} /> : <>
+        {view === "estadisticas" && <Stats entries={profile.entries} lists={lists} />}
+        {view === "calidad" && <QualityTable entries={profile.entries} lists={lists} readOnly />}
+        {view === "pendientes" && <GoalsTable goals={profile.goals} lists={lists} readOnly />}
+        {view === "" && <>
           <Summary entries={profile.entries} lists={lists} />
           <EntriesTable entries={profile.entries} lists={lists} readOnly />
         </>}

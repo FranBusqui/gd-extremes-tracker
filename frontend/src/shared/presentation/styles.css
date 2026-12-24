@@ -93,6 +93,9 @@ main.narrow { max-width: 860px; }
 button:disabled { opacity: .5; cursor: default; }
 .profile { justify-content: start; align-items: center; }
 .profile .avatar { width: 72px; height: 72px; }
+.views { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.views a { color: var(--accent); }
+.views [aria-current] { color: inherit; font-weight: bold; text-decoration: none; }
 .stats { display: flex; flex-wrap: wrap; gap: 16px 40px; margin: 0 0 24px; }
 .stats dt { font-size: .875rem; color: var(--muted); }
 .stats dd { margin: 0; font-size: 1.5rem; }

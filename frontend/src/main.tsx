@@ -27,7 +27,6 @@ import { StatsPage } from "./stats/presentation/StatsPage";
 import "./shared/presentation/styles.css";
 
 const query = new URLSearchParams(location.search);
-const stats = query.has("estadisticas");
 const local = createLocalStorageEntries();
 
 function render(repository: EntryRepository, page: ReactNode) {
@@ -69,7 +68,7 @@ async function openList() {
   } catch {
     notice = "No pude conectar con el servidor. Esta es la lista guardada en este navegador, no la de tu cuenta.";
   }
-  render(repository, stats ? <StatsPage notice={notice} />
+  render(repository, query.has("estadisticas") ? <StatsPage notice={notice} />
     : query.has("ordenar") ? <OrderPage notice={notice} />
     : query.has("pendientes") ? <GoalsPage notice={notice} />
     : query.has("calidad") ? <QualityPage notice={notice} />
@@ -77,5 +76,5 @@ async function openList() {
 }
 
 const profileId = query.get("perfil");
-if (profileId) render(local, <ProfilePage id={profileId} stats={stats} />);
+if (profileId) render(local, <ProfilePage id={profileId} query={query} />);
 else openList();
