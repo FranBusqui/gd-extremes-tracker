@@ -2,9 +2,9 @@
 
 Página para llevar la cuenta de los extreme demons de Geometry Dash que completaste: intentos, worst fail, enjoyment, fecha, una nota, el link al video, tu lista personal y el puesto de cada nivel en la [AREDL](https://aredl.net) y en [Pointercrate](https://pointercrate.com), hoy y cuando lo completaste.
 
-También lleva tus pendientes: los niveles que estás jugando, con tu progreso, y los que quieres pasarte. No se ven en el perfil público. Y un ranking por calidad, con tus puntajes de gameplay, decoración y canción.
+También lleva tus pendientes: los niveles que estás jugando, con tu progreso, y los que quieres pasarte. Y un ranking por calidad, con tus puntajes de gameplay, decoración y canción.
 
-Con una cuenta (Discord) la lista se guarda en el servidor, se pueden importar los niveles que la AREDL ya te reconoce y se puede publicar un perfil. Sin cuenta, la lista se guarda en el navegador.
+Con una cuenta (Discord) la lista se guarda en el servidor, se pueden importar los niveles que la AREDL ya te reconoce y se puede publicar un perfil, donde se ven la lista, las estadísticas, el ranking por calidad y los pendientes. Sin cuenta, la lista se guarda en el navegador.
 
 ## Puesta en marcha
 
