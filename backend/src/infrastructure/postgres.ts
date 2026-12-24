@@ -77,12 +77,16 @@ export function createPostgresStore(pool: Pool): Store {
            'name', name, 'levelId', level_id, 'attempts', attempts,
            'enjoyment', enjoyment, 'date', date, 'topThen', top_then,
            'worstFail', worst_fail, 'video', video, 'notes', notes) order by place)
-         from entries where user_id = users.id), '[]') as entries
+         from entries where user_id = users.id), '[]') as entries,
+       coalesce((
+         select json_agg(json_build_object(
+           'name', name, 'levelId', level_id, 'attempts', attempts, 'progress', progress) order by place)
+         from goals where user_id = users.id), '[]') as goals
        from users where id = $1`,
       [userId],
     ))!,
 
-    saveList: (userId, expectedVersion, entries) => transaction(pool, async client => {
+    saveList: (userId, expectedVersion, entries, goals) => transaction(pool, async client => {
       const { rows } = await client.query<{ version: number }>(
         `update users set list_version = list_version + 1
          where id = $1 and list_version = $2 returning list_version as version`,
@@ -97,6 +101,15 @@ export function createPostgresStore(pool: Pool): Store {
            enjoyment float8, date date, "topThen" int, "worstFail" float8, video text, notes text)`,
         [userId, JSON.stringify(entries.map((e, place) => ({ ...e, place })))],
       );
+      if (goals) {
+        await client.query("delete from goals where user_id = $1", [userId]);
+        await client.query(
+          `insert into goals (user_id, place, name, level_id, attempts, progress)
+           select $1, place, name, "levelId", attempts, progress
+           from jsonb_to_recordset($2) as g(place int, name text, "levelId" int, attempts int, progress float8)`,
+          [userId, JSON.stringify(goals.map((g, place) => ({ ...g, place })))],
+        );
+      }
       return rows[0].version;
     }),
   };

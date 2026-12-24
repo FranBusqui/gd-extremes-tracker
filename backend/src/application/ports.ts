@@ -1,4 +1,4 @@
-import type { Entry, List, User } from "../domain/list.ts";
+import type { Entry, Goal, List, User } from "../domain/list.ts";
 
 // Lo que la aplicación necesita del exterior. infrastructure/ lo implementa.
 
@@ -35,6 +35,9 @@ export interface Store {
   deleteSession(tokenHash: Buffer): Promise<void>;
 
   getList(userId: string): Promise<List>;
-  /** Devuelve la versión nueva, o null si la guardada ya no es expectedVersion. */
-  saveList(userId: string, expectedVersion: number, entries: Entry[]): Promise<number | null>;
+  /**
+   * Devuelve la versión nueva, o null si la guardada ya no es expectedVersion.
+   * Sin goals, los pendientes quedan como estaban.
+   */
+  saveList(userId: string, expectedVersion: number, entries: Entry[], goals?: Goal[]): Promise<number | null>;
 }

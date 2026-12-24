@@ -93,11 +93,11 @@ test("guarda la lista en orden, y volver a entrar la conserva", async () => {
     entry("Tartarus", { levelId: 59075347, attempts: 0, enjoyment: 71.5, date: "2026-02-05", topThen: 113, worstFail: 97.5, video: "https://youtu.be/x", notes: "Primer top 150" }),
     entry("Bloodbath"),
   ];
-  assert.deepEqual((await app.inject({ url: "/api/list", cookies })).json(), { version: 0, entries: [] });
+  assert.deepEqual((await app.inject({ url: "/api/list", cookies })).json(), { version: 0, entries: [], goals: [] });
   const saved = await app.inject({ method: "PUT", url: "/api/list", cookies, payload: { version: 0, entries } });
   assert.deepEqual(saved.json(), { version: 1 });
   const again = await login("beto");
-  assert.deepEqual((await app.inject({ url: "/api/list", cookies: again.cookies })).json(), { version: 1, entries });
+  assert.deepEqual((await app.inject({ url: "/api/list", cookies: again.cookies })).json(), { version: 1, entries, goals: [] });
 });
 
 test("dos dispositivos no se pisan, y cada usuario ve solo lo suyo", async () => {
@@ -123,7 +123,7 @@ test("rechaza listas inválidas sin tocar la guardada", async () => {
     const res = await app.inject({ method: "PUT", url: "/api/list", cookies, payload: { version: 1, entries: bad } });
     assert.equal(res.statusCode, 400, JSON.stringify(bad));
   }
-  assert.deepEqual((await app.inject({ url: "/api/list", cookies })).json(), { version: 1, entries: [entry("A")] });
+  assert.deepEqual((await app.inject({ url: "/api/list", cookies })).json(), { version: 1, entries: [entry("A")], goals: [] });
 });
 
 test("el perfil es privado hasta que su dueño lo publica, y no expone el ID de Discord", async () => {
@@ -163,5 +163,5 @@ test("eliminar la cuenta borra todo lo suyo, y nada de los demás", async () => 
 
   assert.equal((await app.inject({ url: "/api/list", cookies: other.cookies })).json().entries.length, 1);
   const again = await login("hugo");
-  assert.deepEqual((await app.inject({ url: "/api/list", cookies: again.cookies })).json(), { version: 0, entries: [] });
+  assert.deepEqual((await app.inject({ url: "/api/list", cookies: again.cookies })).json(), { version: 0, entries: [], goals: [] });
 });

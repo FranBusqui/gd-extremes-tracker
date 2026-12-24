@@ -15,9 +15,19 @@ export interface Entry {
   notes: string | null;
 }
 
+/** Un pendiente: un nivel que todavía no completó. */
+export interface Goal {
+  name: string;
+  levelId: number | null;
+  attempts: number | null;
+  /** El porcentaje más alto al que llegó. */
+  progress: number | null;
+}
+
 export interface List {
   version: number;
   entries: Entry[];
+  goals: Goal[];
 }
 
 export interface User {
@@ -28,6 +38,6 @@ export interface User {
   isPublic: boolean;
 }
 
-export function hasDuplicates(entries: Entry[]) {
-  return new Set(entries.map(e => e.name.trim().toLowerCase())).size < entries.length;
+export function hasDuplicates(levels: { name: string }[]) {
+  return new Set(levels.map(l => l.name.trim().toLowerCase())).size < levels.length;
 }
