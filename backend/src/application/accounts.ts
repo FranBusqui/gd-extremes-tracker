@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { hasDuplicates, type Entry } from "../domain/list.ts";
+import { hasDuplicates, type Entry, type Goal } from "../domain/list.ts";
 import type { CompletedLevels, IdentityProvider, Store } from "./ports.ts";
 
 export const SESSION_DAYS = 30;
@@ -26,9 +26,9 @@ export function createAccounts(store: Store, identities: IdentityProvider, compl
     deleteAccount: store.deleteUser,
     getList: store.getList,
 
-    async saveList(userId: string, expectedVersion: number, entries: Entry[]) {
-      if (hasDuplicates(entries)) return "duplicates";
-      return (await store.saveList(userId, expectedVersion, entries)) ?? "conflict";
+    async saveList(userId: string, expectedVersion: number, entries: Entry[], goals?: Goal[]) {
+      if (hasDuplicates(entries) || (goals && hasDuplicates(goals))) return "duplicates";
+      return (await store.saveList(userId, expectedVersion, entries, goals)) ?? "conflict";
     },
 
     completedLevels: completed.of,

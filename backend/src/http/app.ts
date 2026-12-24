@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import cookie from "@fastify/cookie";
 import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import { SESSION_DAYS, type Accounts } from "../application/accounts.ts";
-import type { Entry } from "../domain/list.ts";
+import type { Entry, Goal } from "../domain/list.ts";
 
 interface Options {
   appUrl: string;
@@ -16,6 +16,8 @@ const STATE = "oauth_state";
 const INT_MAX = 2_147_483_647; // integer de PostgreSQL
 
 const count = { type: ["integer", "null"], minimum: 0, maximum: INT_MAX };
+const percent = { type: ["number", "null"], minimum: 0, maximum: 100 };
+const levelName = { type: "string", pattern: "\\S", maxLength: 200 };
 const listSchema = {
   type: "object",
   required: ["version", "entries"],
@@ -28,16 +30,31 @@ const listSchema = {
         type: "object",
         required: ["name", "levelId", "attempts", "enjoyment", "date", "topThen", "worstFail", "video", "notes"],
         properties: {
-          name: { type: "string", pattern: "\\S", maxLength: 200 },
+          name: levelName,
           levelId: count,
           attempts: count,
-          enjoyment: { type: ["number", "null"], minimum: 0, maximum: 100 },
+          enjoyment: percent,
           date: { type: ["string", "null"], format: "date" },
           topThen: count,
-          worstFail: { type: ["number", "null"], minimum: 0, maximum: 100 },
+          worstFail: percent,
           // Solo http(s): el perfil público lo muestra como enlace.
           video: { type: ["string", "null"], pattern: "^https?://\\S+$", maxLength: 500 },
           notes: { type: ["string", "null"], maxLength: 500 },
+        },
+      },
+    },
+    // Opcional: una pestaña abierta con una versión anterior de la página no los manda, y no debe borrarlos.
+    goals: {
+      type: "array",
+      maxItems: 5000,
+      items: {
+        type: "object",
+        required: ["name", "levelId", "attempts", "progress"],
+        properties: {
+          name: levelName,
+          levelId: count,
+          attempts: count,
+          progress: percent,
         },
       },
     },
@@ -97,10 +114,10 @@ export function buildApp(accounts: Accounts, { appUrl, loginAvailable, logger = 
     return user ? accounts.getList(user.id) : reply;
   });
 
-  app.put<{ Body: { version: number; entries: Entry[] } }>("/api/list", { schema: { body: listSchema } }, async (req, reply) => {
+  app.put<{ Body: { version: number; entries: Entry[]; goals?: Goal[] } }>("/api/list", { schema: { body: listSchema } }, async (req, reply) => {
     const user = await requireUser(req, reply);
     if (!user) return reply;
-    const saved = await accounts.saveList(user.id, req.body.version, req.body.entries);
+    const saved = await accounts.saveList(user.id, req.body.version, req.body.entries, req.body.goals);
     if (saved === "duplicates") return reply.code(400).send({ error: saved });
     if (saved === "conflict") return reply.code(409).send({ error: saved });
     return { version: saved };

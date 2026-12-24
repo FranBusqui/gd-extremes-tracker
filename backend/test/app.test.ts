@@ -47,6 +47,8 @@ async function login(code: string) {
 const entry = (name: string, rest = {}) =>
   ({ name, levelId: null, attempts: null, enjoyment: null, date: null, topThen: null, worstFail: null, video: null, notes: null, ...rest });
 
+const goal = (name: string, rest = {}) => ({ name, levelId: null, attempts: null, progress: null, ...rest });
+
 test("sin sesión no hay acceso a la lista", async () => {
   assert.deepEqual((await app.inject("/api/me")).json(), { loginAvailable: true, user: null });
   for (const [method, url] of [["GET", "/api/list"], ["GET", "/api/me/completed"]] as const)
@@ -100,6 +102,19 @@ test("guarda la lista en orden, y volver a entrar la conserva", async () => {
   assert.deepEqual((await app.inject({ url: "/api/list", cookies: again.cookies })).json(), { version: 1, entries, goals: [] });
 });
 
+test("guarda los pendientes, y no los borra quien no los manda", async () => {
+  const { cookies } = await login("juli");
+  const goals = [goal("Zodiac", { levelId: 52374843, attempts: 12000, progress: 87.5 }), goal("Acheron")];
+  const put = (payload: object) => app.inject({ method: "PUT", url: "/api/list", cookies, payload });
+  assert.equal((await put({ version: 0, entries: [], goals })).statusCode, 200);
+  assert.equal((await put({ version: 1, entries: [entry("A")] })).statusCode, 200);
+  assert.deepEqual((await app.inject({ url: "/api/list", cookies })).json(), { version: 2, entries: [entry("A")], goals });
+  for (const bad of [[goal("A"), goal("a ")], [goal(" ")], [goal("A", { progress: 101 })], [goal("A", { attempts: 1.5 })], [{ name: "A" }]])
+    assert.equal((await put({ version: 2, entries: [], goals: bad })).statusCode, 400, JSON.stringify(bad));
+  assert.equal((await put({ version: 2, entries: [], goals: [] })).statusCode, 200);
+  assert.deepEqual((await app.inject({ url: "/api/list", cookies })).json(), { version: 3, entries: [], goals: [] });
+});
+
 test("dos dispositivos no se pisan, y cada usuario ve solo lo suyo", async () => {
   const [a, b, other] = [await login("caro"), await login("caro"), await login("dani")];
   const put = (cookies: Record<string, string>, version: number, name: string) =>
@@ -126,9 +141,9 @@ test("rechaza listas inválidas sin tocar la guardada", async () => {
   assert.deepEqual((await app.inject({ url: "/api/list", cookies })).json(), { version: 1, entries: [entry("A")], goals: [] });
 });
 
-test("el perfil es privado hasta que su dueño lo publica, y no expone el ID de Discord", async () => {
+test("el perfil es privado hasta que su dueño lo publica, y no expone el ID de Discord ni los pendientes", async () => {
   const { cookies } = await login("fede");
-  await app.inject({ method: "PUT", url: "/api/list", cookies, payload: { version: 0, entries: [entry("A")] } });
+  await app.inject({ method: "PUT", url: "/api/list", cookies, payload: { version: 0, entries: [entry("A")], goals: [goal("B")] } });
   const { id } = (await app.inject({ url: "/api/me", cookies })).json().user;
   const profile = () => app.inject(`/api/profiles/${id}`);
   const setPublic = (isPublic: boolean) => app.inject({ method: "PATCH", url: "/api/me", cookies, payload: { isPublic } });
@@ -149,7 +164,7 @@ test("entrega los niveles completados en la AREDL", async () => {
 
 test("eliminar la cuenta borra todo lo suyo, y nada de los demás", async () => {
   const [phone, laptop, other] = [await login("hugo"), await login("hugo"), await login("ines")];
-  const payload = { version: 0, entries: [entry("A")] };
+  const payload = { version: 0, entries: [entry("A")], goals: [goal("B")] };
   for (const { cookies } of [phone, other]) await app.inject({ method: "PUT", url: "/api/list", cookies, payload });
   const { id } = (await app.inject({ url: "/api/me", cookies: phone.cookies })).json().user;
   await app.inject({ method: "PATCH", url: "/api/me", cookies: phone.cookies, payload: { isPublic: true } });
@@ -158,7 +173,7 @@ test("eliminar la cuenta borra todo lo suyo, y nada de los demás", async () => 
   assert.equal((await app.inject({ method: "DELETE", url: "/api/me", cookies: phone.cookies })).statusCode, 204);
   for (const { cookies } of [phone, laptop]) assert.equal((await app.inject({ url: "/api/list", cookies })).statusCode, 401);
   assert.equal((await app.inject(`/api/profiles/${id}`)).statusCode, 404);
-  for (const table of ["entries", "sessions"])
+  for (const table of ["entries", "goals", "sessions"])
     assert.equal((await pool.query(`select from ${table} where user_id = $1`, [id])).rowCount, 0);
 
   assert.equal((await app.inject({ url: "/api/list", cookies: other.cookies })).json().entries.length, 1);
