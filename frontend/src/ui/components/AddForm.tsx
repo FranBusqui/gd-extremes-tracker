@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import type { Lists } from "../../domain/entries";
+import { confirmUnknown } from "../confirmUnknown";
 import { GD_RELEASE, today } from "../dates";
 import { useTracker } from "../TrackerContext";
 import { LevelPicker } from "./LevelPicker";
@@ -25,7 +26,7 @@ export function AddForm({ lists, onDate }: Props) {
     const added = tracker.addEntry(draft, lists);
     if (added.result === "duplicate") return alert(`${added.name} ya está en tu lista.`);
     if (added.result === "unknown") {
-      if (!confirm(`No encontré "${added.name}" en la AREDL ni en el top 150 de Pointercrate. ¿Agregarlo igual?`)) return;
+      if (!confirmUnknown(added.name)) return;
       tracker.addEntry(draft, lists, true);
     }
     if (draft.date) onDate(added.name, draft.date);
