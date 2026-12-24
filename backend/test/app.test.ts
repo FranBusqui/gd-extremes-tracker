@@ -2,29 +2,33 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { Pool } from "pg";
-import { createAccounts } from "../src/application/accounts.ts";
-import { buildApp } from "../src/http/app.ts";
-import { createPostgresStore, migrate } from "../src/infrastructure/postgres.ts";
+import { createAccounts } from "../src/account/application/accounts.ts";
+import { createPostgresAccounts } from "../src/account/infrastructure/postgresAccounts.ts";
+import { buildApp } from "../src/app.ts";
+import { createLists } from "../src/list/application/lists.ts";
+import { createPostgresLists } from "../src/list/infrastructure/postgresLists.ts";
+import { createProfiles } from "../src/profile/application/profiles.ts";
+import { migrate } from "../src/shared/infrastructure/postgres.ts";
 
 const connectionString = process.env.DATABASE_URL ?? "postgres://tracker:tracker@localhost:5432/tracker";
 // Esquema propio: nunca toca los datos reales, que están en "public".
 const pool = new Pool({ connectionString, options: "-c search_path=api_test" });
 
 const completed = [{ name: "Bloodbath", levelId: 10565740, achievedAt: "2026-02-05T20:00:00Z" }];
-const app = buildApp(
-  createAccounts(
-    createPostgresStore(pool),
-    {
-      loginUrl: state => `https://discord.test/?state=${state}`,
-      async identify(code) {
-        if (code === "malo") throw new Error("código inválido");
-        return { discordId: code, name: `Usuario ${code}`, avatarUrl: null };
-      },
+const accountStore = createPostgresAccounts(pool);
+const listStore = createPostgresLists(pool);
+const app = buildApp({
+  accounts: createAccounts(accountStore, {
+    loginUrl: state => `https://discord.test/?state=${state}`,
+    async identify(code) {
+      if (code === "malo") throw new Error("código inválido");
+      return { discordId: code, name: `Usuario ${code}`, avatarUrl: null };
     },
-    { of: async id => (id === "sin-perfil" ? null : completed) },
-  ),
-  { appUrl: "http://app.test", loginAvailable: true },
-);
+  }),
+  lists: createLists(listStore),
+  completed: { of: async id => (id === "sin-perfil" ? null : completed) },
+  profiles: createProfiles(accountStore, listStore),
+}, { appUrl: "http://app.test", loginAvailable: true });
 
 before(async () => {
   await pool.query("drop schema if exists api_test cascade; create schema api_test");

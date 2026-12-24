@@ -1,10 +1,14 @@
-// Único lugar que conoce todas las capas: lee la configuración y arranca el servidor.
+// Único lugar que conoce todos los bloques y sus capas: lee la configuración y arranca el servidor.
 import { Pool } from "pg";
-import { createAccounts } from "./application/accounts.ts";
-import { buildApp } from "./http/app.ts";
-import { aredlCompletedLevels } from "./infrastructure/aredl.ts";
-import { createDiscord } from "./infrastructure/discord.ts";
-import { createPostgresStore, migrate } from "./infrastructure/postgres.ts";
+import { createAccounts } from "./account/application/accounts.ts";
+import { createDiscord } from "./account/infrastructure/discord.ts";
+import { createPostgresAccounts } from "./account/infrastructure/postgresAccounts.ts";
+import { buildApp } from "./app.ts";
+import { createLists } from "./list/application/lists.ts";
+import { createPostgresLists } from "./list/infrastructure/postgresLists.ts";
+import { createProfiles } from "./profile/application/profiles.ts";
+import { aredlCompletedLevels } from "./records/infrastructure/aredl.ts";
+import { migrate } from "./shared/infrastructure/postgres.ts";
 
 const {
   DATABASE_URL = "postgres://tracker:tracker@localhost:5432/tracker",
@@ -24,7 +28,12 @@ const discord = createDiscord(DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, `${APP_U
 const loginAvailable = Boolean(DISCORD_CLIENT_ID && DISCORD_CLIENT_SECRET);
 if (!loginAvailable) console.warn("Sin inicio de sesión: faltan las credenciales de Discord en backend/.env");
 
-const app = buildApp(createAccounts(createPostgresStore(pool), discord, aredlCompletedLevels), {
-  appUrl: APP_URL, loginAvailable, logger: true,
-});
+const accountStore = createPostgresAccounts(pool);
+const listStore = createPostgresLists(pool);
+const app = buildApp({
+  accounts: createAccounts(accountStore, discord),
+  lists: createLists(listStore),
+  completed: aredlCompletedLevels,
+  profiles: createProfiles(accountStore, listStore),
+}, { appUrl: APP_URL, loginAvailable, logger: true });
 await app.listen({ port: Number(PORT), host: HOST });
