@@ -1,11 +1,12 @@
+import { EMPTY } from "../../list/domain/entries";
 import { parseBackup, writeBackup } from "./backup";
 
 test("acepta copias válidas, también las que no tienen los campos más nuevos", () => {
-  const ok = [{ name: "A", levelId: 10, attempts: 5000, enjoyment: 80, date: "2026-02-05", topThen: 515, worstFail: 97.5, video: "https://youtu.be/x", notes: "Nota" }];
+  const ok = [{ ...EMPTY, name: "A", levelId: 10, attempts: 5000, enjoyment: 80, date: "2026-02-05", topThen: 515, worstFail: 97.5, video: "https://youtu.be/x", notes: "Nota" }];
   const goals = [{ name: "B", levelId: null, attempts: 5, progress: 87.5 }];
   expect(parseBackup(writeBackup(ok, goals))).toEqual({ entries: ok, goals });
   expect(parseBackup('[{"name":"A","levelId":10,"attempts":1,"enjoyment":2}]'))
-    .toEqual({ entries: [{ name: "A", levelId: 10, attempts: 1, enjoyment: 2, date: null, topThen: null, worstFail: null, video: null, notes: null }], goals: undefined });
+    .toEqual({ entries: [{ ...EMPTY, name: "A", levelId: 10, attempts: 1, enjoyment: 2 }], goals: undefined });
 });
 
 test.each([

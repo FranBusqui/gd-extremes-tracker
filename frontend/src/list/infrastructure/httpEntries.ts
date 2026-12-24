@@ -1,6 +1,6 @@
 import { getJson, HttpError, send } from "../../shared/infrastructure/http";
 import type { EntryRepository, SaveProblem } from "../application/ports";
-import type { Entry } from "../domain/entries";
+import { EMPTY, type Entry } from "../domain/entries";
 import type { Goal } from "../domain/goal";
 
 const RETRY_MS = 5000;
@@ -13,7 +13,7 @@ interface List {
   goals: Goal[];
 }
 
-const FIELDS = ["name", "levelId", "attempts", "enjoyment", "date", "topThen", "worstFail", "video", "notes"] as const;
+const FIELDS = ["name", ...Object.keys(EMPTY)] as (keyof Entry)[];
 const GOAL_FIELDS = ["name", "levelId", "attempts", "progress"] as const;
 const equal = <T>(a: T[], b: T[], fields: readonly (keyof T)[]) =>
   a.length === b.length && a.every((item, i) => fields.every(field => item[field] === b[i][field]));

@@ -1,4 +1,4 @@
-import { insertAt, move, type Entry } from "./entries";
+import { EMPTY, insertAt, move, type Entry } from "./entries";
 
 const aredl = [
   { id: "a", name: "A", position: 1, levelId: 10 },
@@ -6,7 +6,7 @@ const aredl = [
   { id: "b1", name: "B (Solo)", position: 3, levelId: 20 },
 ].map(l => ({ ...l, legacy: false, tier: null }));
 const entry = (name: string, levelId: number | null = null): Entry =>
-  ({ name, levelId, attempts: null, enjoyment: null, date: null, topThen: null, worstFail: null, video: null, notes: null });
+  ({ ...EMPTY, name, levelId });
 const a = entry("A"), b = entry("b (solo)", 20), x = entry("X");
 
 test("insertAt ubica el nivel según la AREDL", () => {

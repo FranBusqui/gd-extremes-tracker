@@ -1,5 +1,5 @@
 import type { Level } from "../../levels/domain/levels";
-import type { Entry } from "../../list/domain/entries";
+import { EMPTY, type Entry } from "../../list/domain/entries";
 import type { Goal } from "../../list/domain/goal";
 import { today } from "../../shared/domain/dates";
 import { createGoals } from "./goals";
@@ -9,8 +9,7 @@ const lists = { aredl: [level("Tartarus", 114), level("Bloodbath", 887)], pointe
 const goal = (name: string, progress: number | null = null, attempts: number | null = null) => ({ name, attempts, progress });
 
 function setup(completed: string[]) {
-  let entries: Entry[] = completed.map(name =>
-    ({ name, levelId: null, attempts: null, enjoyment: null, date: null, topThen: null, worstFail: null, video: null, notes: null }));
+  let entries: Entry[] = completed.map(name => ({ ...EMPTY, name }));
   let goals: Goal[] = [];
   const tracker = {
     entries: () => entries,

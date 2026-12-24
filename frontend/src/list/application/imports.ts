@@ -4,7 +4,7 @@ import { findLevel, type Level, type Lists } from "../../levels/domain/levels";
 import type { RecordSource } from "../../records/application/ports";
 import type { Records } from "../../records/domain/records";
 import { toDay } from "../../shared/domain/dates";
-import { insertAt, type Entry } from "../domain/entries";
+import { EMPTY, insertAt, type Entry } from "../domain/entries";
 
 const HISTORY_BATCH = 5; // historiales pedidos a la vez, para no sobrecargar a la AREDL
 
@@ -32,9 +32,7 @@ export function createImports(tracker: List, levels: LevelSource, source: Record
       const existing = known.get(name.trim().toLowerCase());
       if (date) dates.set(existing ?? name, date);
       if (existing !== undefined) continue;
-      entries = insertAt(entries, {
-        name, levelId, attempts: null, enjoyment: null, date, topThen: null, worstFail: null, video, notes: null,
-      }, lists.aredl);
+      entries = insertAt(entries, { ...EMPTY, name, levelId, date, video }, lists.aredl);
       known.set(name.trim().toLowerCase(), name);
       added++;
     }

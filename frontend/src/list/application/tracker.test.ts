@@ -1,7 +1,7 @@
 import type { LevelSource } from "../../levels/application/ports";
 import type { Level } from "../../levels/domain/levels";
 import type { RecordSource } from "../../records/application/ports";
-import type { Entry } from "../domain/entries";
+import { EMPTY, type Entry } from "../domain/entries";
 import type { Goal } from "../domain/goal";
 import { createTracker } from "./tracker";
 
@@ -75,9 +75,9 @@ test("importCompleted agrega lo que falta y no pisa lo escrito a mano", async ()
   tracker.updateEntry("KillerZone", { topThen: 7 });
   expect(await tracker.importCompleted(lists, () => {})).toEqual({ result: "imported", added: 1, failed: 0 });
   expect(saved()).toEqual([
-    { name: "Tartarus", levelId: 114, attempts: 500, enjoyment: 90, date: "2026-02-05", topThen: 113, worstFail: 97, video: null, notes: null },
-    { name: "Bloodbath", levelId: 887, attempts: null, enjoyment: null, date: "2026-02-05", topThen: 886, worstFail: null, video: null, notes: null },
-    { name: "KillerZone", levelId: 1713, attempts: null, enjoyment: null, date: "2020-01-01", topThen: 7, worstFail: null, video: null, notes: null },
+    { ...EMPTY, name: "Tartarus", levelId: 114, attempts: 500, enjoyment: 90, date: "2026-02-05", topThen: 113, worstFail: 97 },
+    { ...EMPTY, name: "Bloodbath", levelId: 887, date: "2026-02-05", topThen: 886 },
+    { ...EMPTY, name: "KillerZone", levelId: 1713, date: "2020-01-01", topThen: 7 },
   ]);
   expect(await tracker.importCompleted(lists, () => {})).toEqual({ result: "imported", added: 0, failed: 0 });
   expect(saved()).toHaveLength(3);
@@ -85,7 +85,7 @@ test("importCompleted agrega lo que falta y no pisa lo escrito a mano", async ()
 
 test("importCompleted reconoce un nivel que cambió de nombre", async () => {
   const { tracker, saved } = setup({}, async () => completed.slice(1, 2));
-  tracker.save([{ name: "Nombre viejo", levelId: 114, attempts: 3, enjoyment: null, date: null, topThen: null, worstFail: null, video: null, notes: null }]);
+  tracker.save([{ ...EMPTY, name: "Nombre viejo", levelId: 114, attempts: 3 }]);
   await tracker.importCompleted(lists, () => {});
   expect(saved()).toMatchObject([{ name: "Nombre viejo", attempts: 3, date: "2026-02-05" }]);
 });

@@ -1,8 +1,8 @@
-import type { Entry } from "../../list/domain/entries";
+import { EMPTY, type Entry } from "../../list/domain/entries";
 import { average, byPeriod, distribution, hardest } from "./stats";
 
 const entry = (name: string, date: string | null = null): Entry =>
-  ({ name, levelId: null, attempts: null, enjoyment: null, date, topThen: null, worstFail: null, video: null, notes: null });
+  ({ ...EMPTY, name, date });
 const level = (name: string, position: number, legacy = false) => ({ id: name, name, position, levelId: position, legacy, tier: null });
 
 test("hardest ignora los legacy y los que no están en la AREDL", () => {

@@ -1,6 +1,6 @@
 import { findLevel, same, type Lists } from "../../levels/domain/levels";
 import type { Tracker } from "../../list/application/tracker";
-import { insertAt } from "../../list/domain/entries";
+import { EMPTY, insertAt } from "../../list/domain/entries";
 import type { Goal } from "../../list/domain/goal";
 import { today } from "../../shared/domain/dates";
 
@@ -26,8 +26,7 @@ export function createGoals(tracker: Pick<Tracker, "entries" | "goals" | "save">
     completeGoal({ name, levelId }: Goal, { aredl }: Lists) {
       const level = findLevel(aredl, { name, levelId });
       tracker.save(insertAt(tracker.entries(), {
-        name, levelId, date: today(), topThen: level && !level.legacy ? level.position : null,
-        attempts: null, enjoyment: null, worstFail: null, video: null, notes: null,
+        ...EMPTY, name, levelId, date: today(), topThen: level && !level.legacy ? level.position : null,
       }, aredl));
     },
   };

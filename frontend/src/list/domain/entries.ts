@@ -17,6 +17,11 @@ export interface Entry {
   notes: string | null;
 }
 
+/** Un nivel del que todavía no se anotó nada. Un campo nuevo se agrega acá y ya lo tienen todos. */
+export const EMPTY: Omit<Entry, "name"> = {
+  levelId: null, attempts: null, enjoyment: null, date: null, topThen: null, worstFail: null, video: null, notes: null,
+};
+
 /** Lugar inicial en la lista personal: el que le correspondería según la AREDL. */
 export function insertAt(entries: Entry[], entry: Entry, aredl: Level[]) {
   const pos = findLevel(aredl, entry)?.position ?? Infinity;

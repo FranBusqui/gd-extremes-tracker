@@ -2,7 +2,7 @@ import { positionThen } from "../../levels/application/levels";
 import type { LevelSource } from "../../levels/application/ports";
 import { AREDL_START, findLevel, same, type Lists } from "../../levels/domain/levels";
 import type { RecordSource } from "../../records/application/ports";
-import { insertAt, move, type Entry } from "../domain/entries";
+import { EMPTY, insertAt, move, type Entry } from "../domain/entries";
 import { settle } from "../domain/goal";
 import { createImports } from "./imports";
 import type { EntryRepository } from "./ports";
@@ -35,13 +35,12 @@ export function createTracker(repository: EntryRepository, levels: LevelSource, 
       const ranked = findLevel(aredl, draft);
       const level = ranked ?? findLevel(pointercrate, draft);
       const entry: Entry = {
+        ...EMPTY,
         ...draft,
         name: level?.name ?? draft.name,
         levelId: level?.levelId ?? null,
         // Sin fecha, vale el puesto de hoy; con fecha, lo completa recordPositionThen.
         topThen: !draft.date && ranked && !ranked.legacy ? ranked.position : null,
-        video: null,
-        notes: null,
       };
       const entries = repository.get();
       if (entries.some(e => same(e.name, entry.name))) return { result: "duplicate", name: entry.name } as const;

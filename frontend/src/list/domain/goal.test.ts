@@ -1,9 +1,9 @@
-import type { Entry } from "./entries";
+import { EMPTY, type Entry } from "./entries";
 import { settle, type Goal } from "./goal";
 
 const goal = (name: string, progress: number | null = null, attempts: number | null = null): Goal => ({ name, levelId: null, attempts, progress });
 const entry = (name: string, rest: Partial<Entry> = {}): Entry =>
-  ({ name, levelId: null, attempts: null, enjoyment: null, date: null, topThen: null, worstFail: null, video: null, notes: null, ...rest });
+  ({ ...EMPTY, name, ...rest });
 
 test("settle saca los completados y conserva sus datos sin pisar los de la lista", () => {
   const goals = [goal("Zodiac", 87, 12000), goal("Acheron", 5, 100), goal("Tartarus", 40, 300)];

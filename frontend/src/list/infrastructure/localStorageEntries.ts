@@ -1,14 +1,14 @@
 import type { EntryRepository } from "../application/ports";
-import type { Entry } from "../domain/entries";
+import { EMPTY, type Entry } from "../domain/entries";
 import type { Goal } from "../domain/goal";
 
 const KEY = "extremes";
 const GOALS_KEY = "extremes-goals";
 
 export function createLocalStorageEntries(): EntryRepository {
-  // Las listas guardadas por la primera versión no tienen todos los campos.
+  // Las listas guardadas por una versión anterior no tienen todos los campos.
   const read = (): Entry[] =>
-    JSON.parse(localStorage.getItem(KEY) ?? "[]").map((e: Pick<Entry, "name" | "levelId" | "attempts" | "enjoyment"> & Partial<Entry>) => ({ date: null, topThen: null, worstFail: null, video: null, notes: null, ...e }));
+    JSON.parse(localStorage.getItem(KEY) ?? "[]").map((e: Partial<Entry>) => ({ ...EMPTY, ...e }));
 
   const readGoals = (): Goal[] => JSON.parse(localStorage.getItem(GOALS_KEY) ?? "[]");
 
