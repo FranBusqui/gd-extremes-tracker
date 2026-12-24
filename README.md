@@ -2,7 +2,7 @@
 
 Página para llevar la cuenta de los extreme demons de Geometry Dash que completaste: intentos, worst fail, enjoyment, fecha, una nota, el link al video, tu lista personal y el puesto de cada nivel en la [AREDL](https://aredl.net) y en [Pointercrate](https://pointercrate.com), hoy y cuando lo completaste.
 
-También lleva tus pendientes: los niveles que estás jugando, con tu progreso, y los que quieres pasarte. No se ven en el perfil público.
+También lleva tus pendientes: los niveles que estás jugando, con tu progreso, y los que quieres pasarte. No se ven en el perfil público. Y un ranking por calidad, con tus puntajes de gameplay, decoración y canción.
 
 Con una cuenta (Discord) la lista se guarda en el servidor, se pueden importar los niveles que la AREDL ya te reconoce y se puede publicar un perfil. Sin cuenta, la lista se guarda en el navegador.
 
@@ -71,6 +71,7 @@ Un bloque solo tiene las capas que necesita. `main.tsx` y `main.ts` conectan los
 | `records` | Los récords del usuario en la AREDL | sí | sí |
 | `list` | Los niveles completados: tabla, orden, importación y guardado | sí | sí |
 | `goals` | Los pendientes. Se guardan junto con la lista, así que su tipo está en `list` y el servidor los trata ahí | sí | |
+| `quality` | El ranking por calidad: gameplay, decoración y canción | sí | |
 | `stats` | Las estadísticas | sí | |
 | `backup` | La copia de seguridad | sí | |
 | `profile` | El perfil público | sí | sí |
@@ -91,6 +92,7 @@ Dos reglas, que vigila una prueba en cada proyecto (`architecture.test.ts`):
 | Una columna de la tabla | `frontend/src/list/presentation/EntriesTable.tsx` |
 | La página para ordenar la lista | `frontend/src/list/presentation/OrderPage.tsx` |
 | Los pendientes | `frontend/src/goals/` |
+| Cuánto pesa cada puntaje de calidad | `frontend/src/quality/domain/quality.ts` |
 | El perfil público | `frontend/src/profile/presentation/ProfilePage.tsx` |
 | Las estadísticas | `frontend/src/stats/domain/stats.ts` (cuentas) y `frontend/src/stats/presentation/Stats.tsx` (gráficos) |
 | Los colores de los tiers de la NLW | `frontend/src/levels/presentation/tiers.ts` |
@@ -101,4 +103,4 @@ Dos reglas, que vigila una prueba en cada proyecto (`architecture.test.ts`):
 | Las consultas a la base | `infrastructure/postgres….ts` del bloque, en `backend/src/` |
 | Las tablas | un archivo nuevo en `backend/migrations/`; los ya aplicados no se editan |
 
-Un campo nuevo de la lista se agrega en el bloque `list` de los dos proyectos (`entries.ts`, `tracker.ts`, `imports.ts`, `httpEntries.ts` y `localStorageEntries.ts`; `list.ts`, `routes.ts` y `postgresLists.ts`), en `goals.ts` y `backup.ts` del frontend, y en una migración.
+Un campo nuevo de la lista se agrega en el bloque `list` de los dos proyectos (`entries.ts`; `list.ts`, `routes.ts` y `postgresLists.ts`), en `backup.ts` del frontend y en una migración.
