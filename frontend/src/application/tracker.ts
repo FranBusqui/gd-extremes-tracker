@@ -1,4 +1,5 @@
 import { AREDL_START, findLevel, insertAt, move, positionAt, same, toDay, type Entry, type Level, type Lists } from "../domain/entries";
+import { settle } from "../domain/goals";
 import type { Records } from "../domain/records";
 import type { AccountService, EntryRepository, LevelSource } from "./ports";
 
@@ -10,10 +11,16 @@ export type Draft = Pick<Entry, "name" | "attempts" | "enjoyment" | "date" | "wo
 
 /** Todo lo que se puede hacer en la página, sin saber cómo se muestra ni dónde se guarda. */
 export function createTracker(repository: EntryRepository, levels: LevelSource, accounts: AccountService) {
+  /** Todo guardado pasa por acá: lo que ya está en la lista sale de los pendientes. */
+  function save(entries: Entry[], goals = repository.goals()) {
+    const settled = settle(entries, goals);
+    repository.save(settled.entries, settled.goals);
+  }
+
   const find = (name: string) => repository.get().find(e => e.name === name);
 
   const updateEntry = (name: string, patch: Partial<Entry>) =>
-    repository.save(repository.get().map(e => (e.name === name ? { ...e, ...patch } : e)));
+    save(repository.get().map(e => (e.name === name ? { ...e, ...patch } : e)));
 
   /** El puesto que tenía el nivel en su fecha, o null si no tenía. Lanza si la AREDL no responde. */
   async function positionThen(entry: Entry, { aredl }: Lists) {
@@ -43,7 +50,7 @@ export function createTracker(repository: EntryRepository, levels: LevelSource, 
       added++;
     }
     entries = entries.map(e => (e.date === null && dates.has(e.name) ? { ...e, date: dates.get(e.name)!, topThen: null } : e));
-    repository.save(entries);
+    save(entries);
 
     // También reintenta los que quedaron sin puesto en una importación anterior.
     const missing = entries.filter(e => e.topThen === null && e.date !== null && dates.get(e.name) === e.date);
@@ -58,7 +65,7 @@ export function createTracker(repository: EntryRepository, levels: LevelSource, 
         else if (r.value !== null) found.set(batch[j].name, r.value);
       });
       // Se relee la lista: pudo editarse mientras tanto.
-      if (found.size) repository.save(repository.get().map(e =>
+      if (found.size) save(repository.get().map(e =>
         (found.has(e.name) && e.topThen === null && e.date === dates.get(e.name) ? { ...e, topThen: found.get(e.name)! } : e)));
     }
     return { added, failed };
@@ -68,7 +75,7 @@ export function createTracker(repository: EntryRepository, levels: LevelSource, 
     entries: repository.get,
     problem: repository.problem,
     subscribe: repository.subscribe,
-    replaceEntries: repository.save,
+    replaceEntries: save,
     logout: accounts.logout,
     setPublic: accounts.setPublic,
     deleteAccount: accounts.deleteAccount,
@@ -94,13 +101,13 @@ export function createTracker(repository: EntryRepository, levels: LevelSource, 
       const entries = repository.get();
       if (entries.some(e => same(e.name, entry.name))) return { result: "duplicate", name: entry.name } as const;
       if (!level && !allowUnknown) return { result: "unknown", name: entry.name } as const;
-      repository.save(insertAt(entries, entry, aredl));
+      save(insertAt(entries, entry, aredl));
       return { result: "added", name: entry.name } as const;
     },
 
-    moveEntry: (from: number, to: number) => repository.save(move(repository.get(), from, to)),
+    moveEntry: (from: number, to: number) => save(move(repository.get(), from, to)),
 
-    removeEntry: (name: string) => repository.save(repository.get().filter(e => e.name !== name)),
+    removeEntry: (name: string) => save(repository.get().filter(e => e.name !== name)),
 
     /** Guarda el puesto que tenía el nivel en la AREDL en la fecha elegida. */
     async recordPositionThen(name: string, date: string, lists: Lists) {

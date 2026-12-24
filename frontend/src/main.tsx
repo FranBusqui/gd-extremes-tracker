@@ -37,9 +37,9 @@ async function openList() {
     const current = await httpAccount.session();
     if (current.user) {
       const remote = await loadHttpEntries();
-      const count = local.get().length;
+      const count = local.get().length + local.goals().length;
       if (remote.isNew && count && confirm(`¿Copiar a tu cuenta los ${count} niveles guardados en este navegador?`))
-        remote.save(local.get());
+        remote.save(local.get(), local.goals());
       repository = remote;
     }
     session = current;

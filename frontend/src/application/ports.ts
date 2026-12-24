@@ -1,4 +1,5 @@
 import type { CompletedLevel, Entry, FirstLevel, Level, Lists, PositionChange } from "../domain/entries";
+import type { Goal } from "../domain/goals";
 import type { Submission } from "../domain/records";
 
 // Lo que la aplicación necesita del exterior. infrastructure/ lo implementa.
@@ -11,7 +12,9 @@ export type SaveProblem = "offline" | "conflict" | "expired" | "rejected";
 
 export interface EntryRepository {
   get(): Entry[];
-  save(entries: Entry[]): void;
+  /** Los pendientes. Se guardan junto con la lista: al completar uno, no puede quedar en los dos lados ni en ninguno. */
+  goals(): Goal[];
+  save(entries: Entry[], goals: Goal[]): void;
   /** Problema con el último guardado, o null si está todo guardado. */
   problem(): SaveProblem | null;
   /** Avisa cuando cambia la lista o el problema, también desde otra pestaña. Devuelve cómo desuscribirse. */

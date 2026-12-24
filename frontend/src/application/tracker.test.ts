@@ -1,4 +1,5 @@
-import type { Entry, Level } from "../domain/entries";
+import { type Entry, type Level } from "../domain/entries";
+import type { Goal } from "../domain/goals";
 import type { AccountService, LevelSource } from "./ports";
 import { createTracker } from "./tracker";
 
@@ -7,9 +8,9 @@ const lists = { aredl: [level("Tartarus", 114), level("Bloodbath", 887), level("
 const draft = (name: string, date: string | null = null) => ({ name, attempts: null, enjoyment: null, date, worstFail: null });
 
 function setup(source: Partial<LevelSource> = {}, completedLevels: AccountService["completedLevels"] = async () => null) {
-  let saved: Entry[] = [];
+  let saved: Entry[] = [], goals: Goal[] = [];
   const tracker = createTracker(
-    { get: () => saved, save: next => { saved = next; }, problem: () => null, subscribe: () => () => {} },
+    { get: () => saved, goals: () => goals, save: (next, nextGoals) => { saved = next; goals = nextGoals; }, problem: () => null, subscribe: () => () => {} },
     { last: () => lists, firstList: [], aredl: async () => lists.aredl, pointercrate: async () => lists.pointercrate, history: async () => [], ...source },
     { completedLevels } as AccountService,
   );
