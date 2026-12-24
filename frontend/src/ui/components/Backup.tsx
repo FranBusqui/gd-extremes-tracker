@@ -14,8 +14,11 @@ export function Backup({ entries }: { entries: Entry[] }) {
     if (!chosen) return;
     try {
       const next = parseBackup(await chosen.text());
-      if (entries.length && !confirm(`Esto reemplaza tus ${entries.length} niveles por los ${next.length} de la copia. ¿Continuar?`)) return;
-      tracker.replaceEntries(next);
+      const current = tracker.goals().length;
+      const replaced = `${entries.length} niveles por los ${next.entries.length} de la copia` +
+        (next.goals ? `, y tus ${current} pendientes por los ${next.goals.length} de la copia` : "");
+      if ((entries.length || current) && !confirm(`Esto reemplaza tus ${replaced}. ¿Continuar?`)) return;
+      tracker.replaceEntries(next.entries, next.goals);
     } catch (err) {
       alert(`No pude cargar la copia: ${(err as Error).message}`);
     } finally {
@@ -25,7 +28,7 @@ export function Backup({ entries }: { entries: Entry[] }) {
 
   return (
     <div className="actions">
-      <button onClick={() => downloadBackup(entries)}>Guardar copia</button>
+      <button onClick={() => downloadBackup(entries, tracker.goals())}>Guardar copia</button>
       <button onClick={() => file.current?.click()}>Cargar copia</button>
       <input ref={file} type="file" accept=".json" hidden onChange={load} />
     </div>
