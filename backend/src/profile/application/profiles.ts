@@ -7,8 +7,8 @@ export function createProfiles(accounts: Pick<AccountStore, "findUser">, lists: 
     async publicProfile(userId: string) {
       const user = await accounts.findUser(userId);
       if (!user?.isPublic) return null;
-      const { entries } = await lists.getList(userId);
-      return { name: user.name, avatarUrl: user.avatarUrl, entries };
+      const { entries, goals } = await lists.getList(userId);
+      return { name: user.name, avatarUrl: user.avatarUrl, entries, goals };
     },
   };
 }

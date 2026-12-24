@@ -145,7 +145,7 @@ test("rechaza listas inválidas sin tocar la guardada", async () => {
   assert.deepEqual((await app.inject({ url: "/api/list", cookies })).json(), { version: 1, entries: [entry("A")], goals: [] });
 });
 
-test("el perfil es privado hasta que su dueño lo publica, y no expone el ID de Discord ni los pendientes", async () => {
+test("el perfil es privado hasta que su dueño lo publica, y no expone el ID de Discord", async () => {
   const { cookies } = await login("fede");
   await app.inject({ method: "PUT", url: "/api/list", cookies, payload: { version: 0, entries: [entry("A")], goals: [goal("B")] } });
   const { id } = (await app.inject({ url: "/api/me", cookies })).json().user;
@@ -153,7 +153,7 @@ test("el perfil es privado hasta que su dueño lo publica, y no expone el ID de 
   const setPublic = (isPublic: boolean) => app.inject({ method: "PATCH", url: "/api/me", cookies, payload: { isPublic } });
   assert.equal((await profile()).statusCode, 404);
   assert.equal((await setPublic(true)).statusCode, 204);
-  assert.deepEqual((await profile()).json(), { name: "Usuario fede", avatarUrl: null, entries: [entry("A")] });
+  assert.deepEqual((await profile()).json(), { name: "Usuario fede", avatarUrl: null, entries: [entry("A")], goals: [goal("B")] });
   await setPublic(false);
   assert.equal((await profile()).statusCode, 404);
   assert.equal((await app.inject("/api/profiles/no-es-un-id")).statusCode, 400);
