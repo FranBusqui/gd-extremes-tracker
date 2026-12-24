@@ -1,4 +1,4 @@
-import { type Entry, type Level } from "../domain/entries";
+import { toDay, type Entry, type Level } from "../domain/entries";
 import type { Goal } from "../domain/goals";
 import type { AccountService, LevelSource } from "./ports";
 import { createTracker } from "./tracker";
@@ -124,4 +124,37 @@ test("importRecords agrega los elegidos con su video y su fecha, y completa la d
     { name: "Tartarus", date: "2026-03-01", topThen: 100, video: "https://youtu.be/x" },
     { name: "Bloodbath", attempts: 500, date: "2026-02-05", topThen: 100, video: null },
   ]);
+});
+
+const goal = (name: string, progress: number | null = null, attempts: number | null = null) => ({ name, attempts, progress });
+
+test("addGoal usa el nombre oficial y rechaza repetidos, completados y desconocidos", () => {
+  const { tracker } = setup();
+  tracker.addEntry(draft("Tartarus"), lists);
+  expect(tracker.addGoal(goal("bloodbath", 60), lists).result).toBe("added");
+  expect(tracker.addGoal(goal("BLOODBATH"), lists).result).toBe("duplicate");
+  expect(tracker.addGoal(goal("tartarus"), lists).result).toBe("completed");
+  expect(tracker.addGoal(goal("Raro"), lists).result).toBe("unknown");
+  expect(tracker.addGoal(goal("Raro"), lists, true).result).toBe("added");
+  tracker.updateGoal("Raro", { attempts: 5 });
+  expect(tracker.goals()).toEqual([{ ...goal("Bloodbath", 60), levelId: 887 }, { ...goal("Raro", null, 5), levelId: null }]);
+  tracker.removeGoal("Raro");
+  expect(tracker.goals()).toHaveLength(1);
+});
+
+test("completeGoal pasa el pendiente a su lugar en la lista, con sus datos", () => {
+  const { tracker, saved } = setup();
+  tracker.addEntry(draft("Bloodbath"), lists);
+  tracker.addGoal(goal("Tartarus", 91, 20000), lists);
+  tracker.completeGoal(tracker.goals()[0], lists);
+  expect(tracker.goals()).toEqual([]);
+  expect(saved()).toMatchObject([{ name: "Tartarus", levelId: 114, date: toDay(new Date()), topThen: 114, attempts: 20000, worstFail: 91 }, { name: "Bloodbath" }]);
+});
+
+test("un pendiente que llega a la lista por otro camino también sale, sin perder sus datos", async () => {
+  const { tracker, saved } = setup({}, async () => completed.slice(0, 1));
+  tracker.addGoal(goal("Bloodbath", 70, 3000), lists);
+  await tracker.importCompleted(lists, () => {});
+  expect(tracker.goals()).toEqual([]);
+  expect(saved()).toMatchObject([{ name: "Bloodbath", date: "2026-02-05", attempts: 3000, worstFail: 70 }]);
 });

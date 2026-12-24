@@ -1,5 +1,5 @@
 import { AREDL_START, findLevel, insertAt, move, positionAt, same, toDay, type Entry, type Level, type Lists } from "../domain/entries";
-import { settle } from "../domain/goals";
+import { settle, type Goal } from "../domain/goals";
 import type { Records } from "../domain/records";
 import type { AccountService, EntryRepository, LevelSource } from "./ports";
 
@@ -108,6 +108,32 @@ export function createTracker(repository: EntryRepository, levels: LevelSource, 
     moveEntry: (from: number, to: number) => save(move(repository.get(), from, to)),
 
     removeEntry: (name: string) => save(repository.get().filter(e => e.name !== name)),
+
+    goals: repository.goals,
+
+    addGoal(draft: Omit<Goal, "levelId">, { aredl, pointercrate }: Lists, allowUnknown = false) {
+      const level = findLevel(aredl, draft) ?? findLevel(pointercrate, draft);
+      const goal = { ...draft, name: level?.name ?? draft.name, levelId: level?.levelId ?? null };
+      const { name } = goal;
+      if (repository.get().some(e => same(e.name, name))) return { result: "completed", name } as const;
+      if (repository.goals().some(g => same(g.name, name))) return { result: "duplicate", name } as const;
+      if (!level && !allowUnknown) return { result: "unknown", name } as const;
+      save(repository.get(), [...repository.goals(), goal]);
+      return { result: "added", name } as const;
+    },
+
+    updateGoal: (name: string, patch: Partial<Goal>) =>
+      save(repository.get(), repository.goals().map(g => (g.name === name ? { ...g, ...patch } : g))),
+    removeGoal: (name: string) => save(repository.get(), repository.goals().filter(g => g.name !== name)),
+
+    /** Pasa un pendiente a la lista con la fecha y el puesto de hoy. Sus intentos y su progreso los lleva settle. */
+    completeGoal({ name, levelId }: Goal, { aredl }: Lists) {
+      const level = findLevel(aredl, { name, levelId });
+      save(insertAt(repository.get(), {
+        name, levelId, date: toDay(new Date()), topThen: level && !level.legacy ? level.position : null,
+        attempts: null, enjoyment: null, worstFail: null, video: null, notes: null,
+      }, aredl));
+    },
 
     /** Guarda el puesto que tenía el nivel en la AREDL en la fecha elegida. */
     async recordPositionThen(name: string, date: string, lists: Lists) {
