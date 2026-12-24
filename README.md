@@ -62,6 +62,7 @@ Dos proyectos, `frontend/` y `backend/`, y cada uno sigue Clean Architecture por
 |---|---|
 | Dónde entra un nivel nuevo, o cómo se busca el puesto de una fecha | `frontend/src/domain/entries.ts` |
 | Qué pasa al agregar o importar niveles | `frontend/src/application/tracker.ts` |
+| La página para ordenar la lista | `frontend/src/ui/OrderPage.tsx` |
 | Una columna de la tabla | `frontend/src/ui/components/EntriesTable.tsx` |
 | El perfil público | `frontend/src/ui/ProfilePage.tsx` |
 | Las estadísticas | `frontend/src/domain/stats.ts` (cuentas) y `frontend/src/ui/components/Stats.tsx` (gráficos); la página es `StatsPage.tsx` |

@@ -1,19 +1,13 @@
 import { useState } from "react";
-import type { SaveProblem, Session } from "../application/ports";
+import type { Session } from "../application/ports";
 import { AccountBar } from "./components/AccountBar";
 import { AddForm } from "./components/AddForm";
 import { Backup } from "./components/Backup";
 import { EntriesTable } from "./components/EntriesTable";
-import { useEntries, useProblem, useTracker } from "./TrackerContext";
+import { ProblemAlert } from "./components/ProblemAlert";
+import { useEntries, useTracker } from "./TrackerContext";
 import { useLists } from "./useLists";
 import { useRecords } from "./useRecords";
-
-const PROBLEMS: Record<SaveProblem, string> = {
-  offline: "No pude guardar los últimos cambios. Sigo intentando; no cierres la página.",
-  conflict: "Tu lista cambió en otro dispositivo y cargué esa versión. Revisa si falta tu último cambio.",
-  expired: "Tu sesión venció y los últimos cambios no se guardaron. Usa «Guardar copia» y vuelve a entrar.",
-  rejected: "El servidor no aceptó los últimos cambios. Usa «Guardar copia» y recarga la página.",
-};
 
 interface Props {
   session: Session;
@@ -24,7 +18,6 @@ interface Props {
 export function App({ session, notice }: Props) {
   const tracker = useTracker();
   const entries = useEntries();
-  const problem = useProblem();
   const [status, setStatus] = useState("Cargando las listas…");
   const lists = useLists(setStatus);
   const { records, complete, setSubmissions } = useRecords(session.user, lists);
@@ -45,14 +38,14 @@ export function App({ session, notice }: Props) {
           <h1>Mis extreme demons</h1>
           <p id="count">
             {entries.length} {entries.length === 1 ? "completado" : "completados"}
-            {entries.length > 0 && <> · <a href="?estadisticas">Ver estadísticas</a></>}
+            {entries.length > 0 && <> · <a href="?estadisticas">Ver estadísticas</a> · <a href="?ordenar">Ordenar</a></>}
           </p>
         </div>
         <Backup entries={entries} />
       </header>
       <AccountBar session={session} lists={lists} setStatus={setStatus} records={records ?? null} recordsComplete={complete} onSubmissions={setSubmissions} />
       {notice && <p className="alert">{notice}</p>}
-      <p className="alert" role="alert">{problem && PROBLEMS[problem]}</p>
+      <ProblemAlert />
       <AddForm lists={lists} onDate={recordPositionThen} />
       <p id="status" role="status">{status}</p>
       <EntriesTable entries={entries} lists={lists} onDate={recordPositionThen} records={records} recordsComplete={complete} />

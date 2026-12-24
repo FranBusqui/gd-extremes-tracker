@@ -39,7 +39,7 @@ interface Column {
 }
 
 const COLUMNS = {
-  mine: { label: "Top", title: "Tu orden personal", value: r => r.index },
+  mine: { label: "Top", title: "Orden personal", value: r => r.index },
   name: { label: "Nivel", value: r => r.entry.name.toLowerCase() },
   tier: { label: "Tier", title: "Dificultad según la NLW", value: r => tierRank(r.aredl?.tier) },
   aredl: { label: "AREDL", value: r => r.aredl?.position },
@@ -72,8 +72,6 @@ function PositionCell({ level, missing }: { level?: Level; missing: string }) {
 export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, readOnly = false, records, recordsComplete = false }: Props) {
   const tracker = useTracker();
   const [sort, setSort] = useState<SortKey>("mine");
-  const [dragged, setDragged] = useState<number | null>(null);
-  const [over, setOver] = useState<number | null>(null);
 
   const rows: Row[] = entries
     .map((entry, index) => {
@@ -83,16 +81,6 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
       return { entry, index, aredl: level, pointercrate: findLevel(pointercrate, entry), estimate, record: records?.get(level?.id ?? "") };
     })
     .sort((a, b) => compare(a, b, COLUMNS[sort]));
-
-  function endDrag() {
-    setDragged(null);
-    setOver(null);
-  }
-
-  function dropClass(index: number) {
-    if (dragged === null || over !== index) return undefined;
-    return index > dragged ? "drop below" : "drop";
-  }
 
   function numberCell(row: Row, field: "attempts" | "worstFail" | "enjoyment" | "topThen", label: string, limits: { min: number; max?: number; step?: string }) {
     const { name } = row.entry;
@@ -114,7 +102,6 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
       <table>
         <thead>
           <tr>
-            {!readOnly && <th />}
             {(Object.entries(COLUMNS) as [SortKey, Column][]).filter(([key]) => key !== "record" || records !== undefined).map(([key, { label, title, descending }]) => (
               <th key={key} data-sort={key} aria-sort={key !== sort ? undefined : descending ? "descending" : "ascending"}>
                 <button title={title} onClick={() => setSort(key)}>{label}</button>
@@ -123,45 +110,13 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
             {!readOnly && <th />}
           </tr>
         </thead>
-        <tbody id="rows" onDragEnd={endDrag}>
+        <tbody id="rows">
           {rows.map(row => {
             const { entry, index } = row;
             const { name } = entry;
             return (
-              <tr
-                key={name}
-                className={dropClass(index)}
-                style={tierStyle(row.aredl?.tier)}
-                onDragOver={ev => {
-                  if (dragged === null) return;
-                  ev.preventDefault();
-                  setOver(index);
-                }}
-                onDrop={ev => {
-                  if (dragged === null) return;
-                  ev.preventDefault();
-                  tracker.moveEntry(dragged, index);
-                  endDrag();
-                }}
-              >
-                {!readOnly && <td
-                  className="handle" title={sort === "mine" ? "Arrastra para reordenar" : undefined}
-                  draggable={sort === "mine"}
-                  onDragStart={ev => {
-                    ev.dataTransfer.setData("text/plain", name);
-                    ev.dataTransfer.setDragImage(ev.currentTarget.parentElement!, 0, 0);
-                    setDragged(index);
-                  }}
-                >
-                  ⠿
-                </td>}
-                <td>
-                  {readOnly ? <span className="rank">{index + 1}</span> : <CellInput
-                    className="rank" type="number" min={1} max={entries.length} required
-                    aria-label={`Puesto de ${name} en tu top`} value={index + 1}
-                    onCommit={value => tracker.moveEntry(index, Number(value) - 1)}
-                  />}
-                </td>
+              <tr key={name} style={tierStyle(row.aredl?.tier)}>
+                <td className="rank">{index + 1}</td>
                 <td className="name">
                   {name}
                   {entry.notes && <p>{entry.notes}</p>}
