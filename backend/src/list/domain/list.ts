@@ -13,6 +13,10 @@ export interface Entry {
   /** Dirección http(s) del video. */
   video: string | null;
   notes: string | null;
+  /** Puntajes de calidad, de 0 a 100. */
+  gameplay: number | null;
+  decoration: number | null;
+  song: number | null;
 }
 
 /** Un pendiente: un nivel que todavía no completó. */

@@ -18,7 +18,7 @@ const listSchema = {
       maxItems: 5000,
       items: {
         type: "object",
-        required: ["name", "levelId", "attempts", "enjoyment", "date", "topThen", "worstFail", "video", "notes"],
+        required: ["name", "levelId", "attempts", "enjoyment", "date", "topThen", "worstFail", "video", "notes", "gameplay", "decoration", "song"],
         properties: {
           name: levelName,
           levelId: count,
@@ -30,6 +30,9 @@ const listSchema = {
           // Solo http(s): el perfil público lo muestra como enlace.
           video: { type: ["string", "null"], pattern: "^https?://\\S+$", maxLength: 500 },
           notes: { type: ["string", "null"], maxLength: 500 },
+          gameplay: percent,
+          decoration: percent,
+          song: percent,
         },
       },
     },
