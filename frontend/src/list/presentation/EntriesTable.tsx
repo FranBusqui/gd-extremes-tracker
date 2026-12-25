@@ -7,7 +7,7 @@ import type { Records } from "../../records/domain/records";
 import { RECORD_LABELS, RecordBadge } from "../../records/presentation/RecordBadge";
 import { GD_RELEASE, today } from "../../shared/domain/dates";
 import { CellInput } from "../../shared/presentation/CellInput";
-import type { Entry } from "../domain/entries";
+import { byAredl, type Entry } from "../domain/entries";
 import { useTracker } from "./TrackerContext";
 
 interface Props {
@@ -24,7 +24,7 @@ interface Props {
 
 interface Row {
   entry: Entry;
-  /** Lugar en la lista personal, desde 0. */
+  /** Lugar entre los propios según la AREDL, desde 0. El orden personal está en OrderPage. */
   index: number;
   aredl?: Level;
   pointercrate?: Level;
@@ -41,7 +41,7 @@ interface Column {
 }
 
 const COLUMNS = {
-  mine: { label: "Top", title: "Orden personal", value: r => r.index },
+  top: { label: "Top", title: "Orden de la AREDL entre tus niveles", value: r => r.index },
   name: { label: "Nivel", value: r => r.entry.name.toLowerCase() },
   tier: { label: "Tier", title: "Dificultad según la NLW", value: r => tierRank(r.aredl?.tier) },
   aredl: { label: "AREDL", value: r => r.aredl?.position },
@@ -74,9 +74,9 @@ function PositionCell({ level, missing }: { level?: Level; missing: string }) {
 export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, readOnly = false, records, recordsComplete = false }: Props) {
   const tracker = useTracker();
   const { firstList } = useLevels();
-  const [sort, setSort] = useState<SortKey>("mine");
+  const [sort, setSort] = useState<SortKey>("top");
 
-  const rows: Row[] = entries
+  const rows: Row[] = byAredl(entries, aredl)
     .map((entry, index) => {
       const level = findLevel(aredl, entry);
       const estimate = level && entry.topThen === null && entry.date && entry.date < AREDL_START
