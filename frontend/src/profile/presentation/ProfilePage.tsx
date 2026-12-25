@@ -1,36 +1,32 @@
-import { useEffect, useState } from "react";
+import { use } from "react";
 import { GoalsTable } from "../../goals/presentation/GoalsTable";
 import { useLists } from "../../levels/presentation/useLists";
 import { EntriesTable } from "../../list/presentation/EntriesTable";
 import { QualityTable } from "../../quality/presentation/QualityTable";
 import { Stats, Summary } from "../../stats/presentation/Stats";
 import type { Profile } from "../application/ports";
-import { useProfiles } from "./ProfilesContext";
 
 /** Cada vista por su nombre en la dirección: ?perfil=<id>&calidad. La lista no lleva nombre. */
 const VIEWS = { "": "Lista", estadisticas: "Estadísticas", calidad: "Calidad", pendientes: "Pendientes" };
 
-export function ProfilePage({ id, query }: { id: string; query: URLSearchParams }) {
-  const view = Object.keys(VIEWS).find(name => query.has(name)) ?? "";
-  const profiles = useProfiles();
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [message, setMessage] = useState("Cargando el perfil…");
-  const { lists, status } = useLists();
+interface Props {
+  id: string;
+  query: URLSearchParams;
+  /** null: no existe o es privado. undefined: no se pudo cargar. */
+  loading: Promise<Profile | null | undefined>;
+}
 
-  useEffect(() => {
-    profiles.profile(id).then(
-      found => {
-        setProfile(found);
-        setMessage(found ? "" : "Este perfil no existe o es privado.");
-      },
-      () => setMessage("No pude cargar el perfil. Recarga la página para reintentar."),
-    );
-  }, [profiles, id]);
+export function ProfilePage({ id, query, loading }: Props) {
+  const view = Object.keys(VIEWS).find(name => query.has(name)) ?? "";
+  const profile = use(loading);
+  const { lists, status } = useLists();
 
   return (
     <main className={view === "calidad" || view === "pendientes" ? "narrow" : undefined}>
       <a className="back" href={location.pathname}>Ir a mi lista</a>
-      {message && <p role="status">{message}</p>}
+      {!profile && <p role="status">
+        {profile === null ? "Este perfil no existe o es privado." : "No pude cargar el perfil. Recarga la página para reintentar."}
+      </p>}
       {profile && <>
         <header className="profile">
           {profile.avatarUrl && <img className="avatar" src={profile.avatarUrl} alt="" />}

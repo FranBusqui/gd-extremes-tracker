@@ -75,6 +75,7 @@ export function AccountBar({ session: { user, loginAvailable }, lists, setStatus
     setIsPublic(next);
     try {
       await account.setPublic(next);
+      user!.isPublic = next; // la sesión se lee una sola vez: al volver a esta página tiene que estar al día
     } catch {
       setIsPublic(!next);
       setStatus("No pude cambiar la visibilidad de tu perfil.");
