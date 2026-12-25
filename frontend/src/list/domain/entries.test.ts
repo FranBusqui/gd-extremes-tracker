@@ -1,4 +1,4 @@
-import { EMPTY, insertAt, move, type Entry } from "./entries";
+import { byAredl, EMPTY, insertAt, move, opinions, type Entry } from "./entries";
 
 const aredl = [
   { id: "a", name: "A", position: 1, levelId: 10 },
@@ -19,4 +19,13 @@ test("move reordena y respeta los límites", () => {
   expect(move([1, 2, 3], 0, 2)).toEqual([2, 3, 1]);
   expect(move([1, 2, 3], 2, 0)).toEqual([3, 1, 2]);
   expect(move([1, 2, 3], 0, 99)).toEqual([2, 3, 1]);
+});
+
+test("byAredl ordena por la AREDL y deja al final los que no están", () => {
+  expect(byAredl([x, b, a], aredl)).toEqual([a, b, x]);
+});
+
+test("opinions compara el orden propio con el de la AREDL, sin contar los que no están", () => {
+  expect([...opinions([b, x, a], aredl)]).toEqual([["A", -1], ["b (solo)", 1]]);
+  expect([...opinions([x, a, b], aredl).values()]).toEqual([0, 0]);
 });
