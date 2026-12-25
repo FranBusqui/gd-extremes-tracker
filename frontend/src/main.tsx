@@ -93,7 +93,7 @@ function MyPages({ query }: { query: URLSearchParams }) {
   return (
     <ListProvider list={list}>
       {query.has("estadisticas") ? <StatsPage notice={notice} />
-        : query.has("ordenar") ? <OrderPage notice={notice} />
+        : query.has("dificultad") ? <OrderPage notice={notice} />
         : query.has("pendientes") ? <GoalsPage notice={notice} />
         : query.has("calidad") ? <QualityPage notice={notice} />
         : <HomePage session={session} notice={notice || loginError} />}

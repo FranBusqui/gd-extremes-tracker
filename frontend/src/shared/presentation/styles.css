@@ -59,15 +59,16 @@ td input[type=date] { width: 150px; padding-right: 17px; }
 .drop.below { box-shadow: inset 0 -2px var(--accent); }
 main.narrow { max-width: 860px; }
 .order { margin: 0; padding: 0; list-style: none; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.order:empty { display: none; }
 .order li { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-left: 4px solid var(--tier, transparent); background: color-mix(in srgb, var(--tier, transparent) 14%, transparent); }
 .order li + li { border-top: 1px solid var(--line); }
 .order .rank { padding: 2px 0; text-align: center; appearance: textfield; background: none; border-color: transparent; font-variant-numeric: tabular-nums; }
 .order .rank::-webkit-inner-spin-button { appearance: none; margin: 0; }
 .order .rank:hover, .order .rank:focus { border-color: var(--line); background: var(--bg); }
-.order .grab { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 8px 0; cursor: grab; user-select: none; }
+.order .grab { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 8px 0; }
+.order [draggable=true] { cursor: grab; user-select: none; }
 .order .grab > :first-child { color: var(--muted); }
 .order .title { flex: 1; min-width: 0; font-size: 1.1rem; overflow-wrap: anywhere; }
+.order small { display: block; font-size: .8rem; color: var(--muted); }
 .order .none { min-width: 4em; text-align: right; font-variant-numeric: tabular-nums; }
 .order button { padding: 4px 12px; }
 .order li { scroll-margin: 60px; }
