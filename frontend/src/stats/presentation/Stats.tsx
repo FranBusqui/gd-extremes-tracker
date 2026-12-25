@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { findLevel, type Lists } from "../../levels/domain/levels";
 import { TIERS, tierStyle } from "../../levels/presentation/tiers";
 import type { Entry } from "../../list/domain/entries";
-import { average, byPeriod, distribution, hardest } from "../domain/stats";
+import { average, byPeriod, calendar, distribution, hardest } from "../domain/stats";
 
 const NO_TIER = "Sin tier";
 const ENJOYMENT = [90, 80, 70, 60, 50, 40, 30, 20, 10, 0];
@@ -44,7 +44,45 @@ function Bars({ title, bars, total, children }: { title: string; bars: Bar[]; to
 const ranges = (values: (number | null)[], minimums: number[]): Bar[] =>
   distribution(values, minimums).map((count, i) => ({ label: `${minimums[i]}–${i ? minimums[i - 1] - 1 : 100}`, count }));
 
-function Charts({ entries, lists: { aredl } }: { entries: Entry[]; lists: Lists }) {
+/** Los años van del más nuevo al más viejo. */
+function Calendar({ entries, lists: { aredl }, years }: { entries: Entry[]; lists: Lists; years: string[] }) {
+  const [year, setYear] = useState("");
+  const names = (completed: Entry[]) =>
+    completed.map(e => (year ? e.name : `${e.name} (${e.date!.slice(0, 4)})`)).join(", ");
+  return (
+    <section className="calendar">
+      <h2>Calendario</h2>
+      <label>Año <select value={year} onChange={ev => setYear(ev.target.value)}>
+        <option value="">Todos</option>
+        {years.map(y => <option key={y}>{y}</option>)}
+      </select></label>
+      <div>
+        {calendar(entries, year).map((days, month) => (
+          <section key={month}>
+            <h3>{MONTHS[month]}</h3>
+            {/* Los mismos datos están en la lista de abajo. Con un año elegido, la semana empieza el lunes. */}
+            <div className="days" aria-hidden="true">
+              {year && ["L", "M", "X", "J", "V", "S", "D"].map(day => <span key={day}>{day}</span>)}
+              {days.map((completed, i) => (
+                <span
+                  key={i} className={completed.length ? "done" : undefined} title={names(completed) || undefined}
+                  style={{
+                    ...tierStyle(hardest(completed, aredl)?.tier),
+                    gridColumnStart: year && !i ? (new Date(Number(year), month).getDay() + 6) % 7 + 1 : undefined,
+                  }}
+                >{i + 1}</span>
+              ))}
+            </div>
+            <ul>{days.map((completed, i) => completed.length > 0 && <li key={i}><b>{i + 1}</b> {names(completed)}</li>)}</ul>
+          </section>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Charts({ entries, lists }: { entries: Entry[]; lists: Lists }) {
+  const { aredl } = lists;
   const [chosenYear, setChosenYear] = useState("");
   const years = byPeriod(entries, "year");
   const months = byPeriod(entries, "month");
@@ -72,6 +110,7 @@ function Charts({ entries, lists: { aredl } }: { entries: Entry[]; lists: Lists 
           {order.map(y => <option key={y}>{y}</option>)}
         </select></label>
       </Bars>}
+      {year && <Calendar entries={entries} lists={lists} years={order} />}
     </div>
   );
 }
