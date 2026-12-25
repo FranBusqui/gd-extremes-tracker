@@ -1,5 +1,5 @@
 import { EMPTY, type Entry } from "../../list/domain/entries";
-import { average, byPeriod, distribution, hardest } from "./stats";
+import { average, byPeriod, calendar, distribution, hardest } from "./stats";
 
 const entry = (name: string, date: string | null = null): Entry =>
   ({ ...EMPTY, name, date });
@@ -25,4 +25,13 @@ test("byPeriod agrupa por año o mes y deja afuera los que no tienen fecha", () 
   const sizes = (period: "year" | "month") => [...byPeriod(entries, period)].map(([key, list]) => [key, list.length]);
   expect(sizes("year")).toEqual([["2025", 1], ["2026", 2]]);
   expect(sizes("month")).toEqual([["2025-12", 1], ["2026-01", 2]]);
+});
+
+test("calendar pone cada nivel en su día, de un año o de todos", () => {
+  const entries = [entry("A", "2024-02-29"), entry("B", "2025-12-31"), entry("C", "2023-12-31"), entry("D")];
+  const names = (year: string) => calendar(entries, year).map(days => days.map(list => list.map(e => e.name).join()));
+  expect(names("")[1][28]).toBe("A");
+  expect(names("")[11][30]).toBe("B,C");
+  expect(names("2025")[1]).toHaveLength(28);
+  expect(names("2025").flat().filter(Boolean)).toEqual(["B"]);
 });
