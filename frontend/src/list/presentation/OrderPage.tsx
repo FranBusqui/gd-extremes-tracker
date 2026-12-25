@@ -11,8 +11,7 @@ import { useEntries, useTracker } from "./TrackerContext";
 export function OrderPage({ notice }: { notice: string }) {
   const tracker = useTracker();
   const entries = useEntries();
-  const [status, setStatus] = useState("Cargando las listas…");
-  const { aredl } = useLists(setStatus);
+  const { lists: { aredl }, status } = useLists();
   const [dragged, setDragged] = useState<number | null>(null);
   const [over, setOver] = useState<number | null>(null);
   const list = useRef<HTMLOListElement>(null);

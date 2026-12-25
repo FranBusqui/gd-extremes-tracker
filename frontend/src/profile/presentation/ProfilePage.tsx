@@ -15,8 +15,7 @@ export function ProfilePage({ id, query }: { id: string; query: URLSearchParams 
   const profiles = useProfiles();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [message, setMessage] = useState("Cargando el perfil…");
-  const [status, setStatus] = useState("Cargando las listas…");
-  const lists = useLists(setStatus);
+  const { lists, status } = useLists();
 
   useEffect(() => {
     profiles.profile(id).then(

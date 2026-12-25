@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { Session } from "../../account/application/ports";
 import { AccountBar } from "../../account/presentation/AccountBar";
 import { Backup } from "../../backup/presentation/Backup";
@@ -21,8 +20,7 @@ export function HomePage({ session, notice }: Props) {
   const tracker = useTracker();
   const entries = useEntries();
   const goals = useGoals();
-  const [status, setStatus] = useState("Cargando las listas…");
-  const lists = useLists(setStatus);
+  const { lists, status, setStatus } = useLists();
   const { records, complete, setSubmissions } = useRecords(session.user?.id, lists);
 
   async function recordPositionThen(name: string, date: string) {

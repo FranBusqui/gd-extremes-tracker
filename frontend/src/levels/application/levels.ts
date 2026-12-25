@@ -7,18 +7,35 @@ export async function positionThen(levels: LevelSource, completed: { name: strin
   return level && completed.date && completed.date >= AREDL_START ? positionAt(await levels.history(level), completed.date) : null;
 }
 
+export const REFRESH_MS = 15 * 60 * 1000; // lo que la AREDL guarda en caché su respuesta
+
 export function createLevels(levels: LevelSource) {
+  let request: Promise<Partial<Lists>> | undefined;
+  let requestedAt = 0;
+
+  async function load(): Promise<Partial<Lists>> {
+    const [aredl, pointercrate] = await Promise.allSettled([levels.aredl(), levels.pointercrate()]);
+    if (aredl.status === "rejected" || pointercrate.status === "rejected") request = undefined; // que se pueda reintentar
+    return {
+      aredl: aredl.status === "fulfilled" ? aredl.value : undefined,
+      pointercrate: pointercrate.status === "fulfilled" ? pointercrate.value : undefined,
+    };
+  }
+
   return {
     last: levels.last,
     firstList: levels.firstList,
 
-    /** Una lista que no responde no impide cargar la otra: vuelve como undefined. */
-    async loadLists(): Promise<Partial<Lists>> {
-      const [aredl, pointercrate] = await Promise.allSettled([levels.aredl(), levels.pointercrate()]);
-      return {
-        aredl: aredl.status === "fulfilled" ? aredl.value : undefined,
-        pointercrate: pointercrate.status === "fulfilled" ? pointercrate.value : undefined,
-      };
+    /**
+     * Una lista que no responde no impide cargar la otra: vuelve como undefined.
+     * Si las dos llegaron hace menos de REFRESH_MS, no las vuelve a pedir: cada página que se abre llama a esto.
+     */
+    loadLists() {
+      if (!request || Date.now() - requestedAt >= REFRESH_MS) {
+        requestedAt = Date.now();
+        request = load();
+      }
+      return request;
     },
   };
 }

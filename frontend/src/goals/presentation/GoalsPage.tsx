@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useLists } from "../../levels/presentation/useLists";
 import type { Goal } from "../../list/domain/goal";
 import { ProblemAlert } from "../../list/presentation/ProblemAlert";
@@ -10,8 +9,7 @@ import { GoalsTable } from "./GoalsTable";
 export function GoalsPage({ notice }: { notice: string }) {
   const actions = useGoalActions();
   const goals = useGoals();
-  const [status, setStatus] = useState("Cargando las listas…");
-  const lists = useLists(setStatus);
+  const { lists, status, setStatus } = useLists();
 
   function complete(goal: Goal) {
     if (!confirm(`¿Completaste ${goal.name}? Pasa a tu lista con la fecha de hoy.`)) return;

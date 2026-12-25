@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useLists } from "../../levels/presentation/useLists";
 import { ProblemAlert } from "../../list/presentation/ProblemAlert";
 import { useEntries } from "../../list/presentation/TrackerContext";
@@ -7,8 +6,7 @@ import { QualityTable } from "./QualityTable";
 /** Los niveles completados, del que más le gustó al que menos. */
 export function QualityPage({ notice }: { notice: string }) {
   const entries = useEntries();
-  const [status, setStatus] = useState("Cargando las listas…");
-  const lists = useLists(setStatus);
+  const { lists, status } = useLists();
 
   return (
     <main className="narrow">

@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
+import { REFRESH_MS } from "../application/levels";
 import type { Lists } from "../domain/levels";
 import { useLevels } from "./LevelsContext";
 
-const REFRESH_MS = 15 * 60 * 1000; // lo que la AREDL guarda en caché su respuesta
-
-/** Carga las dos listas y las actualiza mientras la página siga abierta. */
-export function useLists(setStatus: (text: string) => void) {
+/** Carga las dos listas y las actualiza mientras la página siga abierta. status es el aviso que se muestra arriba. */
+export function useLists() {
   const levels = useLevels();
   const [lists, setLists] = useState<Lists>(levels.last);
+  const [status, setStatus] = useState(lists.aredl.length ? "" : "Cargando las listas…");
 
   useEffect(() => {
     async function load() {
@@ -22,7 +22,7 @@ export function useLists(setStatus: (text: string) => void) {
     load();
     const timer = setInterval(load, REFRESH_MS);
     return () => clearInterval(timer);
-  }, [levels, setStatus]);
+  }, [levels]);
 
-  return lists;
+  return { lists, status, setStatus };
 }
