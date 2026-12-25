@@ -66,14 +66,14 @@ main.narrow { max-width: 860px; }
 .order .rank:hover, .order .rank:focus { border-color: var(--line); background: var(--bg); }
 .order .grab { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 8px 0; }
 .order [draggable=true] { cursor: grab; user-select: none; }
-.order .grab > :first-child { color: var(--muted); }
+.order .grab > [aria-hidden] { color: var(--muted); }
 .order .title { flex: 1; min-width: 0; font-size: 1.1rem; overflow-wrap: anywhere; }
 .order small { display: block; font-size: .8rem; color: var(--muted); }
 .order .none { min-width: 4em; text-align: right; font-variant-numeric: tabular-nums; }
 .order button { padding: 4px 12px; }
 .order li { scroll-margin: 60px; }
 /* En el celular no se arrastra, y el tier ya se ve en el color de la fila. */
-@media (max-width: 600px) { .order .tier, .order .grab > :first-child { display: none; } .order .rank { width: 56px; } }
+@media (max-width: 600px) { .order .tier, .order .grab > [aria-hidden] { display: none; } .order .rank { width: 56px; } }
 .compact table { min-width: 760px; }
 .compact th { font-size: .875rem; color: var(--muted); }
 .compact tbody th { padding-top: 16px; text-align: left; color: var(--ink); }
