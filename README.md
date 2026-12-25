@@ -72,7 +72,7 @@ Un bloque solo tiene las capas que necesita. `main.tsx` y `main.ts` conectan los
 | `list` | Los niveles completados: tabla, orden, importación y guardado | sí | sí |
 | `goals` | Los pendientes. Se guardan junto con la lista, así que su tipo está en `list` y el servidor los trata ahí | sí | |
 | `quality` | El ranking por calidad: gameplay, decoración y canción | sí | |
-| `stats` | Las estadísticas | sí | |
+| `stats` | Las estadísticas y el calendario | sí | |
 | `backup` | La copia de seguridad | sí | |
 | `profile` | El perfil público | sí | sí |
 | `account` | La cuenta: Discord, sesión y eliminarla | sí | sí |
@@ -94,7 +94,7 @@ Dos reglas, que vigila una prueba en cada proyecto (`architecture.test.ts`):
 | Los pendientes | `frontend/src/goals/` |
 | Cuánto pesa cada puntaje de calidad | `frontend/src/quality/domain/quality.ts` |
 | El perfil público | `frontend/src/profile/presentation/ProfilePage.tsx` |
-| Las estadísticas | `frontend/src/stats/domain/stats.ts` (cuentas) y `frontend/src/stats/presentation/Stats.tsx` (gráficos) |
+| Las estadísticas o el calendario | `frontend/src/stats/domain/stats.ts` (cuentas) y `frontend/src/stats/presentation/Stats.tsx` (gráficos) |
 | Los colores de los tiers de la NLW | `frontend/src/levels/presentation/tiers.ts` |
 | De dónde salen los tiers del top 150 | `frontend/src/levels/infrastructure/listworthySheet.ts` |
 | Colores y tamaños | `frontend/src/shared/presentation/styles.css` |
