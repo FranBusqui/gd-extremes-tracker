@@ -1,10 +1,12 @@
 # GD Extremes Tracker
 
-Página para llevar la cuenta de los extreme demons de Geometry Dash que completaste: intentos, worst fail, enjoyment, fecha, una nota, el link al video, tu lista personal y el puesto de cada nivel en la [AREDL](https://aredl.net) y en [Pointercrate](https://pointercrate.com), hoy y cuando lo completaste.
+Página para llevar la cuenta de los extreme demons de Geometry Dash que completaste: intentos, worst fail, enjoyment, fecha, una nota, el link al video y el puesto de cada nivel en la [AREDL](https://aredl.net) y en [Pointercrate](https://pointercrate.com), hoy y cuando lo completaste.
 
 También lleva tus pendientes: los niveles que estás jugando, con tu progreso, y los que quieres pasarte. Y un ranking por calidad, con tus puntajes de gameplay, decoración y canción.
 
-Con una cuenta (Discord) la lista se guarda en el servidor, se pueden importar los niveles que la AREDL ya te reconoce y se puede publicar un perfil, donde se ven la lista, las estadísticas, el ranking por calidad y los pendientes. Sin cuenta, la lista se guarda en el navegador.
+La lista se ordena por la AREDL, que es la dificultad general. En «Mi dificultad» cada uno ordena sus niveles según su opinión, y se ve en cuáles no coincide.
+
+Con una cuenta (Discord) la lista se guarda en el servidor, se pueden importar los niveles que la AREDL ya te reconoce y se puede publicar un perfil, donde se ven la lista, la opinión de dificultad, las estadísticas, el ranking por calidad y los pendientes. Sin cuenta, la lista se guarda en el navegador.
 
 ## Puesta en marcha
 
@@ -90,7 +92,8 @@ Dos reglas, que vigila una prueba en cada proyecto (`architecture.test.ts`):
 | Qué pasa al agregar niveles | `frontend/src/list/application/tracker.ts` |
 | Qué pasa al importarlos de la AREDL | `frontend/src/list/application/imports.ts` |
 | Una columna de la tabla | `frontend/src/list/presentation/EntriesTable.tsx` |
-| La página para ordenar la lista | `frontend/src/list/presentation/OrderPage.tsx` |
+| La opinión de dificultad («Mi dificultad») | `frontend/src/list/presentation/OrderList.tsx` |
+| Cómo se pasa de una página a otra sin recargar | `frontend/src/main.tsx` |
 | Los pendientes | `frontend/src/goals/` |
 | Cuánto pesa cada puntaje de calidad | `frontend/src/quality/domain/quality.ts` |
 | El perfil público | `frontend/src/profile/presentation/ProfilePage.tsx` |
