@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import type { Lists } from "../../levels/domain/levels";
-import { recordsOf, type CompletedLevel, type Submission } from "../domain/records";
+import { recordsOf, type Submission } from "../domain/records";
 import { useRecordSource } from "./RecordsContext";
 
 /** El estado de cada récord en la AREDL. records es undefined sin sesión, y null si todavía no se sabe. */
 export function useRecords(userId: string | undefined, { aredl }: Lists) {
   const source = useRecordSource();
-  const [completed, setCompleted] = useState<CompletedLevel[] | null>(null);
+  const [completed, setCompleted] = useState(source.lastCompletedLevels);
   const [submissions, setSubmissions] = useState<Submission[] | null>(() => (userId ? source.savedSubmissions(userId) : null));
 
   useEffect(() => {
