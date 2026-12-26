@@ -78,7 +78,7 @@ Un bloque solo tiene las capas que necesita. `main.tsx` y `main.ts` conectan los
 | `backup` | La copia de seguridad | sí | |
 | `profile` | El perfil público | sí | sí |
 | `account` | La cuenta: Discord, sesión y eliminarla | sí | sí |
-| `home` | La página principal, que junta a los demás | sí | |
+| `home` | El menú y la página principal, que junta a los demás | sí | |
 
 Dos reglas, que vigila una prueba en cada proyecto (`architecture.test.ts`):
 
@@ -94,6 +94,7 @@ Dos reglas, que vigila una prueba en cada proyecto (`architecture.test.ts`):
 | Una columna de la tabla | `frontend/src/list/presentation/EntriesTable.tsx` |
 | La opinión de dificultad («Mi dificultad») | `frontend/src/list/presentation/OrderList.tsx` |
 | Cómo se pasa de una página a otra sin recargar | `frontend/src/main.tsx` |
+| El menú de arriba | `frontend/src/home/presentation/Menu.tsx` y, lo de la cuenta, `frontend/src/account/presentation/AccountMenu.tsx` |
 | La barra de progreso de cada nivel | `frontend/src/levels/presentation/ProgressBar.tsx` |
 | Los pendientes | `frontend/src/goals/` |
 | Cuánto pesa cada puntaje de calidad | `frontend/src/quality/domain/quality.ts` |
