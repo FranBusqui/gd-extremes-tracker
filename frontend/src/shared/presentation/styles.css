@@ -63,7 +63,8 @@ html {
 #account:popover-open { display: grid; gap: 8px; }
 #account label { display: flex; align-items: center; gap: 8px; padding: 6px 4px; font-size: 1rem; color: var(--ink); }
 #account label input { width: auto; }
-#account > a { padding: 6px 4px; color: var(--accent); text-decoration: underline; }
+#account > a { padding: 8px 14px; border-radius: 6px; background: var(--accent); color: var(--on-accent); text-align: center; text-decoration: none; }
+#account > a:hover { filter: brightness(1.1); }
 /* En el celular las secciones van en su propia fila, que se desliza, y es la única que queda fija. */
 @media (max-width: 960px) {
   .menu { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; top: -60px; }
@@ -76,7 +77,7 @@ h1 { margin: 0; font-size: 2.2rem; line-height: 1.1; }
 p { margin: 4px 0 0; color: var(--muted); }
 input, button, select { font: inherit; color: inherit; border-radius: 6px; }
 /* Lilita One para títulos, niveles, puestos y botones; tiene un solo grosor. Lo demás, en Rubik. */
-h1, h2, h3, button, .menu nav, .views, .rank, .name, .order .title, .highlights .title { font-family: "Lilita One", Rubik, sans-serif; font-weight: 400; letter-spacing: .01em; }
+h1, h2, h3, button, .menu nav, #account > a, .views, .rank, .name, .order .title, .highlights .title { font-family: "Lilita One", Rubik, sans-serif; font-weight: 400; letter-spacing: .01em; }
 th button, .name > :not(.title, .edit), .order small { font-family: Rubik, sans-serif; letter-spacing: 0; }
 input, select { background: var(--bg); border: 1px solid var(--line); padding: 8px 10px; }
 button { background: none; border: 1px solid var(--line); padding: 8px 14px; cursor: pointer; }
