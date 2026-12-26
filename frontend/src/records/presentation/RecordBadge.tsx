@@ -18,5 +18,5 @@ export function RecordBadge({ record, complete }: Props) {
   if (record) return <span className={`record ${record.status}`} title={record.note ?? undefined}>{RECORD_LABELS[record.status]}</span>;
   return complete
     ? <span className="none">No</span>
-    : <span className="none" title="Con «Ver mis envíos» puedes saber si está pendiente o rechazado">No aprobado</span>;
+    : <span className="none" title="No está aprobado. Con «Ver mis envíos» puedes saber si está pendiente o rechazado">Sin consultar</span>;
 }
