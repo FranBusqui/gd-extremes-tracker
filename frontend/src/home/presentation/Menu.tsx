@@ -21,7 +21,7 @@ export function Menu({ query, session }: { query: URLSearchParams; session: Sess
   const page = Object.keys(PAGES).find(name => query.has(name)) ?? "";
   return (
     <MenuBar>
-      <nav aria-label="Secciones">
+      <nav className="sections" aria-label="Secciones">
         {Object.entries(PAGES).map(([name, label]) => (
           <a key={name} href={name ? `?${name}` : location.pathname} aria-current={name === page ? "page" : undefined}>
             {label}{name === "pendientes" && goals.length > 0 && ` (${goals.length})`}
