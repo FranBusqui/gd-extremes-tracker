@@ -60,7 +60,7 @@ h1 { margin: 0; font-size: 2.2rem; line-height: 1.1; }
 p { margin: 4px 0 0; color: var(--muted); }
 input, button, select { font: inherit; color: inherit; border-radius: 6px; }
 /* Lilita One para títulos, niveles, puestos y botones; tiene un solo grosor. Lo demás, en Rubik. */
-h1, h2, h3, button, .menu nav, .rank, .name, .order .title { font-family: "Lilita One", Rubik, sans-serif; font-weight: 400; letter-spacing: .01em; }
+h1, h2, h3, button, .menu nav, .views, .rank, .name, .order .title { font-family: "Lilita One", Rubik, sans-serif; font-weight: 400; letter-spacing: .01em; }
 th button, .name > :not(.title, .edit), .order small { font-family: Rubik, sans-serif; letter-spacing: 0; }
 input, select { background: var(--bg); border: 1px solid var(--line); padding: 8px 10px; }
 button { background: none; border: 1px solid var(--line); padding: 8px 14px; cursor: pointer; }
@@ -139,9 +139,11 @@ main.narrow { max-width: 860px; }
 button:disabled { opacity: .5; cursor: default; }
 .profile { justify-content: start; align-items: center; }
 .profile .avatar { width: 72px; height: 72px; }
-.views { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-.views a { color: var(--accent); }
-.views [aria-current] { color: inherit; font-weight: bold; text-decoration: none; }
+/* Bloques, como las secciones del menú. */
+.views { display: flex; flex-wrap: wrap; gap: 6px; }
+.views a { padding: 6px 12px; border: 2px solid transparent; background: var(--panel); color: inherit; text-decoration: none; }
+.views a:hover { border-color: var(--line); }
+.views [aria-current] { background: #0a1130; border-color: #fff; color: #fff; }
 .stats { display: flex; flex-wrap: wrap; gap: 16px 40px; margin: 0 0 24px; }
 .stats dt { font-size: .875rem; color: var(--muted); }
 .stats dd { margin: 0; font-size: 1.5rem; }
