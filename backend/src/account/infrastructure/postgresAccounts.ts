@@ -3,7 +3,7 @@ import { queryOne } from "../../shared/infrastructure/postgres.ts";
 import type { AccountStore } from "../application/ports.ts";
 import type { User } from "../domain/user.ts";
 
-const USER = `users.id, discord_id as "discordId", name, avatar_url as "avatarUrl", is_public as "isPublic"`;
+const USER = `users.id, discord_id as "discordId", name, avatar_url as "avatarUrl"`;
 
 export function createPostgresAccounts(pool: Pool): AccountStore {
   return {
@@ -17,9 +17,6 @@ export function createPostgresAccounts(pool: Pool): AccountStore {
       ))!;
     },
     findUser: async id => (await queryOne<User>(pool, `select ${USER} from users where id = $1`, [id])) ?? null,
-    async setPublic(userId, isPublic) {
-      await pool.query("update users set is_public = $2 where id = $1", [userId, isPublic]);
-    },
     // La lista y las sesiones se van con el usuario ("on delete cascade").
     async deleteUser(id) {
       await pool.query("delete from users where id = $1", [id]);

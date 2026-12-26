@@ -18,16 +18,7 @@ export function accountRoutes(app: FastifyInstance, accounts: Accounts, { appUrl
 
   app.get("/api/me", async req => {
     const user = await findUser(req);
-    return { loginAvailable, user: user && { id: user.id, name: user.name, avatarUrl: user.avatarUrl, isPublic: user.isPublic } };
-  });
-
-  app.patch<{ Body: { isPublic: boolean } }>("/api/me", {
-    schema: { body: { type: "object", required: ["isPublic"], properties: { isPublic: { type: "boolean" } } } },
-  }, async (req, reply) => {
-    const user = await requireUser(req, reply);
-    if (!user) return reply;
-    await accounts.setPublic(user.id, req.body.isPublic);
-    return reply.code(204).send();
+    return { loginAvailable, user: user && { id: user.id, name: user.name, avatarUrl: user.avatarUrl } };
   });
 
   app.delete("/api/me", async (req, reply) => {

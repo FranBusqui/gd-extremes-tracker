@@ -3,5 +3,4 @@ export interface User {
   discordId: string;
   name: string;
   avatarUrl: string | null;
-  isPublic: boolean;
 }

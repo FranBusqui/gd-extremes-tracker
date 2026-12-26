@@ -21,7 +21,6 @@ export function createAccounts(store: AccountStore, identities: IdentityProvider
 
     userOf: (token: string) => store.findSessionUser(hash(token)),
     logout: (token: string) => store.deleteSession(hash(token)),
-    setPublic: store.setPublic,
     deleteAccount: store.deleteUser,
   };
 }

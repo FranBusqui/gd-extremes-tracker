@@ -14,7 +14,6 @@ export interface AccountStore {
   /** Crea el usuario o actualiza su nombre y avatar. */
   saveUser(identity: Identity): Promise<User>;
   findUser(id: string): Promise<User | null>;
-  setPublic(userId: string, isPublic: boolean): Promise<void>;
   /** Borra también su lista y todas sus sesiones. */
   deleteUser(id: string): Promise<void>;
 
