@@ -82,7 +82,7 @@ main.narrow { max-width: 860px; }
 .compact table { min-width: 760px; }
 .compact th { font-size: .875rem; color: var(--muted); }
 .compact tbody th { padding-top: 16px; text-align: left; color: var(--ink); }
-.compact td input { border-color: var(--line); } /* para ver dónde se escribe */
+.compact td input { border-color: color-mix(in srgb, var(--muted) 45%, transparent); } /* para ver dónde se escribe */
 .total { font-size: 1.1rem; }
 .none { color: var(--muted); }
 #empty { padding: 32px 16px; margin: 0; text-align: center; }
@@ -125,7 +125,7 @@ button:disabled { opacity: .5; cursor: default; }
 .calendar h3 { margin: 0 0 8px; font-size: 1rem; text-transform: capitalize; }
 .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; font-size: .8rem; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
 .days span { padding: 4px 0; border-radius: 4px; }
-.days .done { background: var(--tier, var(--accent)); color: var(--on-tier, var(--on-accent)); font-weight: bold; box-shadow: inset 0 0 0 1px var(--muted); }
+.days .done { background: var(--tier, var(--muted)); color: var(--on-tier, var(--bg)); font-weight: bold; box-shadow: inset 0 0 0 1px var(--muted); }
 .calendar ul { margin: 8px 0 0; padding: 0; list-style: none; font-size: .875rem; overflow-wrap: anywhere; }
 /* La fila de la barra va debajo de la del nivel. Con barra, la fila no se tiñe: el color lo lleva ella. */
 .played #rows td { background: none; }
