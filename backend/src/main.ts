@@ -8,6 +8,7 @@ import { createLists } from "./list/application/lists.ts";
 import { createPostgresLists } from "./list/infrastructure/postgresLists.ts";
 import { createProfiles } from "./profile/application/profiles.ts";
 import { aredlCompletedLevels } from "./records/infrastructure/aredl.ts";
+import { createPostgresSubmissions } from "./records/infrastructure/postgresSubmissions.ts";
 import { migrate } from "./shared/infrastructure/postgres.ts";
 
 const {
@@ -34,6 +35,7 @@ const app = buildApp({
   accounts: createAccounts(accountStore, discord),
   lists: createLists(listStore),
   completed: aredlCompletedLevels,
+  submissions: createPostgresSubmissions(pool),
   profiles: createProfiles(accountStore, listStore),
 }, { appUrl: APP_URL, loginAvailable, logger: true });
 await app.listen({ port: Number(PORT), host: HOST });
