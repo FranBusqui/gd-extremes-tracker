@@ -10,7 +10,7 @@ const PAGES = { "": "Mi lista", dificultad: "Mi dificultad", calidad: "Calidad",
 export function MenuBar({ children }: { children: ReactNode }) {
   return (
     <div className="menu">
-      <a className="brand" href={location.pathname}><img src="cube.svg" alt="" />GD Extremes</a>
+      <a className="brand" href={location.pathname}><img src="logo.webp" alt="Extreme Demons Tracker" /></a>
       {children}
     </div>
   );
