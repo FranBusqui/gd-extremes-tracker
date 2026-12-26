@@ -36,7 +36,7 @@ export function ProfilePage({ id, query, loading }: Props) {
   const { lists, loading: listsLoading, status } = useLists();
 
   return (
-    <main className={["dificultad", "calidad", "pendientes"].includes(view) ? "narrow" : undefined}>
+    <main>
       {!profile && <p role="status">
         {profile === null ? "Este perfil no existe o es privado." : "No pude cargar el perfil. Recarga la página para reintentar."}
       </p>}
