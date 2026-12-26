@@ -61,7 +61,7 @@ p { margin: 4px 0 0; color: var(--muted); }
 input, button, select { font: inherit; color: inherit; border-radius: 6px; }
 /* Lilita One para títulos, niveles, puestos y botones; tiene un solo grosor. Lo demás, en Rubik. */
 h1, h2, h3, button, .menu nav, .rank, .name, .order .title { font-family: "Lilita One", Rubik, sans-serif; font-weight: 400; letter-spacing: .01em; }
-th button, .name > :not(.title), .order small { font-family: Rubik, sans-serif; letter-spacing: 0; }
+th button, .name > :not(.title, .edit), .order small { font-family: Rubik, sans-serif; letter-spacing: 0; }
 input, select { background: var(--bg); border: 1px solid var(--line); padding: 8px 10px; }
 button { background: none; border: 1px solid var(--line); padding: 8px 14px; cursor: pointer; }
 button:hover { border-color: var(--ink); }
@@ -187,6 +187,30 @@ button:disabled { opacity: .5; cursor: default; }
 .cards td input[type=number] { width: 88px; }
 .cards .progress-row td { grid-column: 1 / -1; padding-bottom: 20px; }
 .cards .progress { position: relative; left: 0; width: 100%; }
+.sort, .short, .edit { display: none; }
+@container (max-width: 1280px) {
+  .cards table { display: block; }
+  .cards thead, .cards tr :is(td, th) { display: none; }
+  .sort { display: flex; align-items: center; justify-content: end; gap: 8px; margin-bottom: 12px; }
+  .cards tbody { grid-template-columns: 28px calc(50% - 43px) 1fr auto; gap: 10px; margin-bottom: 8px; padding: 12px 14px; }
+  .cards tbody :is(.rank, .tier-cell, .progress-row td) { display: block; }
+  .cards .rank { text-align: left; }
+  /* Las partes de la celda del nombre se reparten por la tarjeta: lo de editar va debajo de la barra. */
+  .cards .name { display: contents; }
+  .name .title { grid-column: span 2; overflow-wrap: anywhere; }
+  .cards .name > :not(.title) { grid-column: 1 / -1; order: 1; margin: 0; }
+  .cards .short { display: block; font-size: .9rem; color: var(--muted); }
+  .short .record { margin-top: 4px; }
+  .cards .progress-row td { order: 2; padding-bottom: 16px; }
+  .cards .name > .edit { display: block; order: 3; justify-self: start; padding: 6px 12px; font-size: 1rem; }
+  .cards .name > details:not(.title), .cards .field { order: 4; }
+  .cards tbody:not(.open) details { display: none; }
+  .cards .open .field { display: block; grid-column: span 2; align-self: end; text-align: left; }
+  .cards .field::before { content: attr(data-label); display: block; margin-bottom: 4px; font-size: .875rem; font-variant-numeric: normal; color: var(--muted); }
+  .cards .open .field :is(input, button) { width: 100%; }
+  /* En un perfil no hay nada que abrir: se ven los datos que no están ya arriba o en la barra. */
+  .read-only .field:not(.attempts, .worstFail, [data-empty]) { display: block; grid-column: span 2; text-align: left; }
+}
 .record { display: inline-block; padding: 2px 10px; border: 1px solid; border-radius: 99px; font-size: .875rem; }
 .record.approved { color: light-dark(#17692f, #7fd99a); }
 .record.denied { color: var(--danger); }

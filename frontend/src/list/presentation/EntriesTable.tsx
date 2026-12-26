@@ -74,11 +74,12 @@ function PositionCell({ level, missing }: { level?: Level; missing: string }) {
   return <td className={!level || level.legacy ? "none" : undefined}>{level ? position(level) : missing}</td>;
 }
 
-/** Cada nivel es una tarjeta (.cards en styles.css). */
+/** Cada nivel es una tarjeta. Con poco ancho, sus datos se acomodan y los recuadros se abren con "Editar datos" (.cards en styles.css). */
 export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, readOnly = false, records, recordsComplete = false }: Props) {
   const tracker = useTracker();
   const { firstList } = useLevels();
   const [sort, setSort] = useState<SortKey>("top");
+  const [open, setOpen] = useState<string[]>([]);
 
   const rows: Row[] = byAredl(entries, aredl)
     .map((entry, index) => {
@@ -94,9 +95,9 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
     const estimate = field === "topThen" && row.estimate !== null ? `≈ ${row.estimate}` : undefined;
     const title = estimate && "Estimado: la AREDL todavía no existía";
     const className = `field ${field}`;
-    if (readOnly) return <td title={title} className={`${className} ${estimate ? "none" : ""}`}>{estimate ?? row.entry[field]?.toLocaleString("es") ?? "—"}</td>;
+    if (readOnly) return <td title={title} className={`${className} ${estimate ? "none" : ""}`} data-label={COLUMNS[field].label} data-empty={!estimate && row.entry[field] === null || undefined}>{estimate ?? row.entry[field]?.toLocaleString("es") ?? "—"}</td>;
     return (
-      <td className={className}>
+      <td className={className} data-label={COLUMNS[field].label}>
         <CellInput
           type="number" aria-label={label} placeholder={estimate} title={title} {...limits} value={row.entry[field]}
           onCommit={value => tracker.updateEntry(name, { [field]: value === null ? null : Number(value) })}
@@ -111,7 +112,10 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
     <p id="empty">Todavía no hay niveles.{!readOnly && " Agrega arriba el primer extreme que hayas completado."}</p>
   );
   return (
-    <div className="cards">
+    <div className={readOnly ? "cards read-only" : "cards"}>
+      <label className="sort">Ordenar por <select value={sort} onChange={event => setSort(event.target.value as SortKey)}>
+        {columns.map(([key, { label }]) => <option key={key} value={key}>{label}</option>)}
+      </select></label>
       <table style={{ "--rest": columns.length - (readOnly ? 2 : 1) } as CSSProperties}>
         <thead>
           <tr>
@@ -126,14 +130,28 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
         {rows.map(row => {
           const { entry, index } = row;
           const { name } = entry;
+          const missing = [entry.topThen ?? row.estimate, entry.attempts, entry.worstFail, entry.enjoyment, entry.date].filter(value => value === null).length;
+          const left = missing > 0 ? ` (${missing === 1 ? "falta" : "faltan"} ${missing})` : "";
+          const isOpen = open.includes(name);
           return (
-            <tbody key={name} style={tierStyle(row.aredl?.tier)}>
+            <tbody key={name} className={isOpen ? "open" : undefined} style={tierStyle(row.aredl?.tier)}>
               <tr>
                 <td className="rank">{index + 1}</td>
                 <td className="name">
                   <span className="title">{name}</span>
+                  <div className="short">
+                    {[row.aredl && `AREDL ${position(row.aredl)}`, row.pointercrate && `Pointercrate ${position(row.pointercrate)}`].filter(Boolean).join(", ")}
+                    {entry.attempts !== null && <div>{entry.attempts.toLocaleString("es")} {entry.attempts === 1 ? "intento" : "intentos"}</div>}
+                    {records && <div>Estado: <RecordBadge record={row.record} complete={recordsComplete} /></div>}
+                  </div>
                   {entry.notes && <p>{entry.notes}</p>}
                   {entry.video && <a href={entry.video} target="_blank" rel="noreferrer" aria-label={`Ver video de ${name}`}>Ver video</a>}
+                  {!readOnly && <button
+                    className="edit" aria-expanded={isOpen} aria-label={`Editar datos de ${name}${left}`}
+                    onClick={() => setOpen(isOpen ? open.filter(other => other !== name) : [...open, name])}
+                  >
+                    Editar datos{left}
+                  </button>}
                   {!readOnly && <details>
                     <summary aria-label={`Editar nota y video de ${name}`}>Editar nota y video</summary>
                     <label>Nota (se ve en tu perfil si es público) <CellInput
@@ -155,7 +173,7 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
                 {numberCell(row, "attempts", `Intentos en ${name}`, { min: 1 })}
                 {numberCell(row, "worstFail", `Worst fail en ${name}`, { min: 0, max: 100, step: "any" })}
                 {numberCell(row, "enjoyment", `Enjoyment de ${name}`, { min: 0, max: 100, step: "any" })}
-                <td className="field">
+                <td className="field" data-label="Fecha" data-empty={entry.date === null || undefined}>
                   {readOnly ? entry.date?.split("-").reverse().join("/") ?? "—" : <CellInput
                     className="date" type="date" min={GD_RELEASE} max={today()}
                     aria-label={`Fecha en que completaste ${name}`} value={entry.date}
