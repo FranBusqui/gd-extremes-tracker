@@ -18,7 +18,7 @@ export function ProgressBar({ percent, completed = false }: Props) {
   return (
     <div className="progress" role="img" aria-label={label} title={label} style={{ "--at": percent ?? (completed ? 100 : 0) } as CSSProperties}>
       <span className="reached" />
-      {completed && percent !== null && <><span className="once" /><span className="mark" /></>}
+      {completed && percent !== null && <><span className="once" /><span className="mark" /><b>{shown} %</b></>}
     </div>
   );
 }
