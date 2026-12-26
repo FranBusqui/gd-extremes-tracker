@@ -2,13 +2,14 @@ import { useState, type FormEvent } from "react";
 import type { Lists } from "../../levels/domain/levels";
 import { LevelPicker } from "../../levels/presentation/LevelPicker";
 import { confirmUnknown } from "../../levels/presentation/confirmUnknown";
+import { tell } from "../../shared/presentation/dialogs";
 import { useGoalActions } from "./GoalsContext";
 
 export function GoalForm({ lists }: { lists: Lists }) {
   const actions = useGoalActions();
   const [name, setName] = useState("");
 
-  function submit(ev: FormEvent<HTMLFormElement>) {
+  async function submit(ev: FormEvent<HTMLFormElement>) {
     ev.preventDefault();
     const form = ev.currentTarget;
     const data = new FormData(form);
@@ -17,10 +18,10 @@ export function GoalForm({ lists }: { lists: Lists }) {
     const goal = { name: name.trim(), progress: number("progress"), attempts: number("attempts") };
     if (!goal.name) return;
     const added = actions.addGoal(goal, lists);
-    if (added.result === "duplicate") return alert(`${added.name} ya está en tus pendientes.`);
-    if (added.result === "completed") return alert(`${added.name} ya está en tu lista de completados.`);
+    if (added.result === "duplicate") return tell(`${added.name} ya está en tus pendientes.`);
+    if (added.result === "completed") return tell(`${added.name} ya está en tu lista de completados.`);
     if (added.result === "unknown") {
-      if (!confirmUnknown(added.name)) return;
+      if (!await confirmUnknown(added.name)) return;
       actions.addGoal(goal, lists, true);
     }
     form.reset();
