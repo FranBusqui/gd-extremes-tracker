@@ -26,10 +26,10 @@ export const httpRecords: RecordSource = {
   lastSavedSubmissions: () => lastSaved,
   lastCompletedLevels: () => last,
 
-  async completedLevels() {
-    const levels = await orNull(getJson<{ name: string; levelId: number; achievedAt: string }[]>("/api/me/completed"));
+  async completedLevels(profileId) {
+    const levels = await orNull(getJson<{ name: string; levelId: number; achievedAt: string }[]>(profileId ? `/api/profiles/${encodeURIComponent(profileId)}/completed` : "/api/me/completed"));
     const completed = levels && levels.map(l => ({ ...l, achievedAt: new Date(l.achievedAt) }));
-    last = completed ?? [];
+    if (!profileId) last = completed ?? [];
     return completed;
   },
 

@@ -52,7 +52,7 @@ const COLUMNS = {
   // Los sin rate, después: su puesto es de otra lista.
   pointercrate: { label: "Pointercrate", value: r => r.pointercrate && r.pointercrate.position + (r.pointercrate.unratedBy === undefined ? 0 : 1000) },
   record: {
-    label: "Estado", title: "Estado de tu récord en la AREDL",
+    label: "Estado", title: "Estado del récord en la AREDL",
     value: r => (r.record ? Object.keys(RECORD_LABELS).indexOf(r.record.status) : null),
   },
   attempts: { label: "Intentos", descending: true, value: r => r.entry.attempts },

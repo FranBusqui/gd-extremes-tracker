@@ -124,7 +124,7 @@ export function SubmissionsDialog({ entries, lists, records, complete, disabled,
         <li>Pégala aquí abajo.</li>
       </ol>
       <p>Esa clave da acceso a tu cuenta de la AREDL. Se usa una sola vez, desde este navegador: no se guarda ni pasa por nuestro servidor. Por eso los estados no se actualizan solos: para ponerlos al día, repite estos pasos.</p>
-      <p>Los estados se guardan en tu cuenta.</p>
+      <p>Los estados se guardan en tu cuenta y se ven en tu perfil, también los rechazados y lo que respondió el revisor.</p>
       <form onSubmit={submit}>
         <label>API key <input name="key" type="password" autoComplete="off" required /></label>
         {problem && <p className="alert" role="alert">{problem}</p>}

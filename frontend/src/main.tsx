@@ -34,7 +34,7 @@ const local = createLocalStorageEntries();
 interface Place {
   query: URLSearchParams;
   profileId: string | null;
-  /** null: no existe o es privado. undefined: no se pudo cargar. */
+  /** null: no existe. undefined: no se pudo cargar. */
   profile: Promise<Profile | null | undefined>;
   /** Se llama cuando ya está en pantalla. */
   shown?: () => void;

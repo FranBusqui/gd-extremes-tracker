@@ -1,8 +1,8 @@
 import type { CompletedLevel, SavedSubmissions, Submission } from "../domain/records";
 
 export interface RecordSource {
-  /** null: el usuario no tiene perfil en la AREDL. */
-  completedLevels(): Promise<CompletedLevel[] | null>;
+  /** Los de la sesión, o los de un perfil. null: no tiene perfil en la AREDL. */
+  completedLevels(profileId?: string): Promise<CompletedLevel[] | null>;
   /** Los últimos que llegaron, para mostrar algo mientras se piden de nuevo. null: todavía ninguno. */
   lastCompletedLevels(): CompletedLevel[] | null;
   /**

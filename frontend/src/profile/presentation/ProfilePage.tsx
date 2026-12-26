@@ -4,6 +4,8 @@ import { useLists } from "../../levels/presentation/useLists";
 import { EntriesTable } from "../../list/presentation/EntriesTable";
 import { OrderList } from "../../list/presentation/OrderList";
 import { QualityTable } from "../../quality/presentation/QualityTable";
+import { RecordsNote } from "../../records/presentation/RecordsNote";
+import { useProfileRecords } from "../../records/presentation/useRecords";
 import { average } from "../../stats/domain/stats";
 import { Stats } from "../../stats/presentation/Stats";
 import type { Profile } from "../application/ports";
@@ -34,6 +36,8 @@ export function ProfilePage({ id, query, loading }: Props) {
   const view = Object.keys(VIEWS).find(name => query.has(name)) ?? "";
   const profile = use(loading);
   const { lists, loading: listsLoading, status } = useLists();
+  const submissions = profile?.submissions ?? null;
+  const records = useProfileRecords(id, submissions, lists);
 
   return (
     <main>
@@ -62,7 +66,8 @@ export function ProfilePage({ id, query, loading }: Props) {
         {view === "pendientes" && <GoalsTable goals={profile.goals} lists={lists} readOnly />}
         {view === "" && <>
           {listsLoading && profile.entries.length > 0 ? <div className="highlights" /> : <Highlights profile={profile} lists={lists} />}
-          <EntriesTable entries={profile.entries} lists={lists} readOnly />
+          {profile.entries.length > 0 && <RecordsNote checkedAt={records ? submissions?.updatedAt ?? null : undefined} readOnly />}
+          <EntriesTable entries={profile.entries} lists={lists} readOnly records={records} recordsComplete={submissions !== null} />
         </>}
       </>}
     </main>

@@ -6,7 +6,7 @@ También lleva tus pendientes: los niveles que estás jugando, con tu progreso, 
 
 La lista se ordena por la AREDL, que es la dificultad general; un nivel que todavía no tiene rate va en el lugar que le da la Rated+ de Pointercrate. En «Mi dificultad» cada uno ordena sus niveles según su opinión, y se ve en cuáles no coincide. Los niveles que todavía no tienen rate en el juego se pueden agregar activando «Incluir sin rate (Rated+)» en el buscador.
 
-Con una cuenta (Discord) la lista se guarda en el servidor, se pueden importar los niveles que la AREDL ya te reconoce y se tiene un perfil público, donde cualquiera con el enlace ve la lista, la opinión de dificultad, las estadísticas, el ranking por calidad y los pendientes. Sin cuenta, la lista se guarda en el navegador.
+Con una cuenta (Discord) la lista se guarda en el servidor, se pueden importar los niveles que la AREDL ya te reconoce y se tiene un perfil público, donde cualquiera con el enlace ve la lista con el estado de cada récord, la opinión de dificultad, las estadísticas, el ranking por calidad y los pendientes. Sin cuenta, la lista se guarda en el navegador.
 
 ## Puesta en marcha
 
