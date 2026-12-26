@@ -1,4 +1,4 @@
-# GD Extremes Tracker
+# Extreme Demons Tracker
 
 Página para llevar la cuenta de los extreme demons de Geometry Dash que completaste: intentos, worst fail, enjoyment, fecha, una nota, el link al video y el puesto de cada nivel en la [AREDL](https://aredl.net) y en [Pointercrate](https://pointercrate.com), hoy y cuando lo completaste.
 
