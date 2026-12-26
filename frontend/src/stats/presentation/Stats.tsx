@@ -41,10 +41,10 @@ function Bars({ title, bars, total, children }: { title: string; bars: Bar[]; to
   );
 }
 
+/** De menor a mayor, como los años. */
 const ranges = (values: (number | null)[], minimums: number[]): Bar[] =>
-  distribution(values, minimums).map((count, i) => ({ label: `${minimums[i]}–${i ? minimums[i - 1] - 1 : 100}`, count }));
+  distribution(values, minimums).map((count, i) => ({ label: `${minimums[i]}–${i ? minimums[i - 1] - 1 : 100}`, count })).toReversed();
 
-/** Los años van del más nuevo al más viejo. */
 function Calendar({ entries, lists: { aredl }, years }: { entries: Entry[]; lists: Lists; years: string[] }) {
   const [year, setYear] = useState("");
   const names = (completed: Entry[]) =>
@@ -86,8 +86,9 @@ function Charts({ entries, lists }: { entries: Entry[]; lists: Lists }) {
   const [chosenYear, setChosenYear] = useState("");
   const years = byPeriod(entries, "year");
   const months = byPeriod(entries, "month");
-  const order = [...years.keys()].sort().reverse();
-  const year = years.has(chosenYear) ? chosenYear : order[0];
+  const order = [...years.keys()].sort();
+  const latestFirst = order.toReversed(); // para elegir uno, el actual a mano
+  const year = years.has(chosenYear) ? chosenYear : latestFirst[0];
 
   const tiers = Map.groupBy(entries, e => {
     const tier = findLevel(aredl, e)?.tier;
@@ -107,7 +108,7 @@ function Charts({ entries, lists }: { entries: Entry[]; lists: Lists }) {
       <Bars title="Por año, con el más difícil" total={entries.length} bars={order.map(y => period(y, years.get(y)))} />
       {year && <Bars title="Por mes, con el más difícil" bars={MONTHS.map((month, i) => period(month, months.get(`${year}-${String(i + 1).padStart(2, "0")}`)))}>
         <label>Año <select value={year} onChange={ev => setChosenYear(ev.target.value)}>
-          {order.map(y => <option key={y}>{y}</option>)}
+          {latestFirst.map(y => <option key={y}>{y}</option>)}
         </select></label>
       </Bars>}
       {order.length > 0 && <section>
@@ -125,7 +126,7 @@ function Charts({ entries, lists }: { entries: Entry[]; lists: Lists }) {
           </tbody>
         </table>
       </section>}
-      {year && <Calendar entries={entries} lists={lists} years={order} />}
+      {year && <Calendar entries={entries} lists={lists} years={latestFirst} />}
     </div>
   );
 }
