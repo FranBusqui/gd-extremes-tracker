@@ -61,7 +61,7 @@ p { margin: 4px 0 0; color: var(--muted); }
 input, button, select { font: inherit; color: inherit; border-radius: 6px; }
 /* Lilita One para títulos, niveles, puestos y botones; tiene un solo grosor. Lo demás, en Rubik. */
 h1, h2, h3, button, .menu nav, .rank, .name, .order .title { font-family: "Lilita One", Rubik, sans-serif; font-weight: 400; letter-spacing: .01em; }
-th button, .name > *, .order small { font-family: Rubik, sans-serif; letter-spacing: 0; }
+th button, .name > :not(.title), .order small { font-family: Rubik, sans-serif; letter-spacing: 0; }
 input, select { background: var(--bg); border: 1px solid var(--line); padding: 8px 10px; }
 button { background: none; border: 1px solid var(--line); padding: 8px 14px; cursor: pointer; }
 button:hover { border-color: var(--ink); }
@@ -127,7 +127,7 @@ main.narrow { max-width: 860px; }
 .compact tbody th { padding-top: 16px; text-align: left; color: var(--ink); }
 .total { font-size: 1.1rem; }
 .none { color: var(--muted); }
-#empty { padding: 32px 16px; margin: 0; text-align: center; }
+#empty { padding: 32px 16px; margin: 0; text-align: center; background: var(--panel); border-radius: 10px; }
 @media (max-width: 800px) { form, form.short { grid-template-columns: 1fr 1fr; } .combo { grid-column: 1 / -1; } }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .alert { color: var(--danger); }
@@ -176,6 +176,17 @@ button:disabled { opacity: .5; cursor: default; }
 .progress .once { background: color-mix(in srgb, var(--tier, var(--muted)) 35%, #fff); clip-path: inset(0 0 0 calc(var(--at) * 1%)); }
 .progress .mark { inset: -4px auto -4px calc(var(--at) * 1%); width: 4px; margin-left: -2px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 2px var(--track-edge); }
 @media (prefers-reduced-motion: no-preference) { .progress span { transition: clip-path .3s, left .3s; } }
+/* La lista: una tabla en la que cada nivel (tbody) es una tarjeta. --rest son las columnas después del nombre. */
+.cards { container-type: inline-size; }
+.cards table { display: grid; grid-template-columns: 40px minmax(140px, 1fr) repeat(var(--rest), auto); gap: 8px 10px; min-width: 0; }
+.cards thead, .cards tbody { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; padding: 0 14px; border: 0; }
+.cards tbody { row-gap: 10px; padding-block: 12px 8px; background: var(--panel); border-radius: 10px; }
+.cards tr { display: contents; }
+.cards :is(td, th) { padding: 0; border: 0; }
+.cards :is(.rank, .name) { width: auto; }
+.cards td input[type=number] { width: 88px; }
+.cards .progress-row td { grid-column: 1 / -1; padding-bottom: 20px; }
+.cards .progress { position: relative; left: 0; width: 100%; }
 .record { display: inline-block; padding: 2px 10px; border: 1px solid; border-radius: 99px; font-size: .875rem; }
 .record.approved { color: light-dark(#17692f, #7fd99a); }
 .record.denied { color: var(--danger); }
