@@ -1,5 +1,5 @@
 import type { Session } from "../../account/application/ports";
-import { AccountBar } from "../../account/presentation/AccountBar";
+import { ImportActions } from "../../account/presentation/ImportActions";
 import { Backup } from "../../backup/presentation/Backup";
 import { useLists } from "../../levels/presentation/useLists";
 import { AddForm } from "../../list/presentation/AddForm";
@@ -14,12 +14,12 @@ interface Props {
   notice: string;
 }
 
-/** La página principal: junta la cuenta, la lista y la copia de seguridad. */
-export function HomePage({ session, notice }: Props) {
+/** La página principal: junta la lista, las importaciones y la copia de seguridad. */
+export function HomePage({ session: { user, loginAvailable }, notice }: Props) {
   const tracker = useTracker();
   const entries = useEntries();
   const { lists, status, setStatus } = useLists();
-  const { records, complete, setSubmissions } = useRecords(session.user?.id, lists);
+  const { records, complete, setSubmissions } = useRecords(user?.id, lists);
 
   async function recordPositionThen(name: string, date: string) {
     const result = await tracker.recordPositionThen(name, date, lists);
@@ -38,10 +38,13 @@ export function HomePage({ session, notice }: Props) {
           <p>
             {entries.length} {entries.length === 1 ? "completado" : "completados"}
           </p>
+          {!user && loginAvailable && <p>Entra con Discord para guardar tu lista en tu cuenta e importar tus niveles de la AREDL.</p>}
         </div>
-        <Backup entries={entries} />
+        <div className="actions">
+          {user && <ImportActions user={user} lists={lists} setStatus={setStatus} records={records ?? null} recordsComplete={complete} onSubmissions={setSubmissions} />}
+          <Backup entries={entries} />
+        </div>
       </header>
-      <AccountBar session={session} lists={lists} setStatus={setStatus} records={records ?? null} recordsComplete={complete} onSubmissions={setSubmissions} />
       {notice && <p className="alert">{notice}</p>}
       <ProblemAlert />
       <AddForm lists={lists} onDate={recordPositionThen} />

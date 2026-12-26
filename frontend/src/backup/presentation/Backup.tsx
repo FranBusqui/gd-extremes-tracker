@@ -27,11 +27,9 @@ export function Backup({ entries }: { entries: Entry[] }) {
     }
   }
 
-  return (
-    <div className="actions">
-      <button onClick={() => downloadBackup(entries, tracker.goals())}>Guardar copia</button>
-      <button onClick={() => file.current?.click()}>Cargar copia</button>
-      <input ref={file} type="file" accept=".json" hidden onChange={load} />
-    </div>
-  );
+  return <>
+    <button onClick={() => downloadBackup(entries, tracker.goals())}>Guardar copia</button>
+    <button onClick={() => file.current?.click()}>Cargar copia</button>
+    <input ref={file} type="file" accept=".json" hidden onChange={load} />
+  </>;
 }

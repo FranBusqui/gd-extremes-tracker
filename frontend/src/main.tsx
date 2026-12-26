@@ -94,7 +94,7 @@ function MyPages({ query }: { query: URLSearchParams }) {
   const { session, notice, list } = use(opened ??= openList());
   return (
     <ListProvider list={list}>
-      <Menu query={query} />
+      <Menu query={query} session={session} />
       {query.has("estadisticas") ? <StatsPage notice={notice} />
         : query.has("dificultad") ? <OrderPage notice={notice} />
         : query.has("pendientes") ? <GoalsPage notice={notice} />

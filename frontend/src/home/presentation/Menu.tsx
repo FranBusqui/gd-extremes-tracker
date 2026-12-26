@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import type { Session } from "../../account/application/ports";
+import { AccountMenu } from "../../account/presentation/AccountMenu";
 import { useGoals } from "../../goals/presentation/GoalsContext";
 
 /** Cada página propia por su nombre en la dirección. La lista no lleva nombre. */
@@ -14,7 +16,7 @@ export function MenuBar({ children }: { children: ReactNode }) {
   );
 }
 
-export function Menu({ query }: { query: URLSearchParams }) {
+export function Menu({ query, session }: { query: URLSearchParams; session: Session }) {
   const goals = useGoals();
   const page = Object.keys(PAGES).find(name => query.has(name)) ?? "";
   return (
@@ -26,6 +28,7 @@ export function Menu({ query }: { query: URLSearchParams }) {
           </a>
         ))}
       </nav>
+      <AccountMenu session={session} />
     </MenuBar>
   );
 }

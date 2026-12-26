@@ -4,12 +4,10 @@ import { useEntries, useTracker } from "../../list/presentation/TrackerContext";
 import type { Records, RecordStatus, Submission } from "../../records/domain/records";
 import { RECORD_LABELS } from "../../records/presentation/RecordBadge";
 import { SubmissionsDialog } from "../../records/presentation/SubmissionsDialog";
-import type { Session } from "../application/ports";
-import { useAccount } from "./AccountContext";
-import { DeleteAccount } from "./DeleteAccount";
+import type { User } from "../application/ports";
 
 interface Props {
-  session: Session;
+  user: User;
   lists: Lists;
   setStatus: (text: string) => void;
   records: Records | null;
@@ -18,19 +16,11 @@ interface Props {
   onSubmissions: (submissions: Submission[]) => void;
 }
 
-export function AccountBar({ session: { user, loginAvailable }, lists, setStatus, records, recordsComplete, onSubmissions }: Props) {
-  const account = useAccount();
+/** Traer a la lista lo que la AREDL ya sabe de esta cuenta. */
+export function ImportActions({ user, lists, setStatus, records, recordsComplete, onSubmissions }: Props) {
   const tracker = useTracker();
   const entries = useEntries();
   const [importing, setImporting] = useState(false);
-  const [isPublic, setIsPublic] = useState(user?.isPublic ?? false);
-
-  if (!user) return loginAvailable && (
-    <div className="account">
-      <a className="login" href="/api/auth/discord">Entrar con Discord</a>
-      <span>para guardar tu lista en tu cuenta e importar tus niveles de la AREDL.</span>
-    </div>
-  );
 
   const showProgress = (done: number, total: number) =>
     setStatus(`Buscando en qué puesto estaba cada nivel: ${done} de ${total}…`);
@@ -71,42 +61,11 @@ export function AccountBar({ session: { user, loginAvailable }, lists, setStatus
     setStatus(`Envíos en la AREDL: ${submissions.length}. ${counts.map(([label, count]) => `${label}: ${count}`).join(" · ")}`);
   }
 
-  async function changePublic(next: boolean) {
-    setIsPublic(next);
-    try {
-      await account.setPublic(next);
-      user!.isPublic = next; // la sesión se lee una sola vez: al volver a esta página tiene que estar al día
-    } catch {
-      setIsPublic(!next);
-      setStatus("No pude cambiar la visibilidad de tu perfil.");
-    }
-  }
-
-  async function logout() {
-    try {
-      await account.logout();
-      location.reload();
-    } catch {
-      setStatus("No pude cerrar la sesión.");
-    }
-  }
-
-  return (
-    <div className="account">
-      {user.avatarUrl && <img className="avatar" src={user.avatarUrl} alt="" />}
-      <strong>{user.name}</strong>
-      <button onClick={importLevels} disabled={importing || !lists.aredl.length}>Importar de la AREDL</button>
-      <SubmissionsDialog
-        userId={user.id} entries={entries} lists={lists} records={records} complete={recordsComplete} disabled={importing}
-        onLoad={showSubmissions} onAdd={addRecords}
-      />
-      <label>
-        <input type="checkbox" checked={isPublic} onChange={ev => changePublic(ev.target.checked)} />
-        Perfil público
-      </label>
-      {isPublic && <a href={`?perfil=${user.id}`}>Ver mi perfil</a>}
-      <button onClick={logout}>Salir</button>
-      <DeleteAccount />
-    </div>
-  );
+  return <>
+    <button onClick={importLevels} disabled={importing || !lists.aredl.length}>Importar de la AREDL</button>
+    <SubmissionsDialog
+      userId={user.id} entries={entries} lists={lists} records={records} complete={recordsComplete} disabled={importing}
+      onLoad={showSubmissions} onAdd={addRecords}
+    />
+  </>;
 }
