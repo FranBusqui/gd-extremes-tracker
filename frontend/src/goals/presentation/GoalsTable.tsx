@@ -3,6 +3,7 @@ import { TierBadge } from "../../levels/presentation/TierBadge";
 import { tierStyle } from "../../levels/presentation/tiers";
 import type { Goal } from "../../list/domain/goal";
 import { CellInput } from "../../shared/presentation/CellInput";
+import { ask } from "../../shared/presentation/dialogs";
 import { sortGoals, started } from "../domain/goals";
 import { useGoalActions } from "./GoalsContext";
 
@@ -48,7 +49,9 @@ export function GoalsTable({ goals: unsorted, lists, onComplete, readOnly = fals
           {/* Sin la AREDL no se sabe en qué lugar de la lista va. */}
           <td><button aria-label={`Completé ${name}`} disabled={!lists.aredl.length} onClick={() => onComplete?.(goal)}>Lo completé</button></td>
           <td>
-            <button aria-label={`Quitar ${name}`} onClick={() => confirm(`¿Quitar ${name} de tus pendientes?`) && actions.removeGoal(name)}>Quitar</button>
+            <button aria-label={`Quitar ${name}`} onClick={async () => {
+              if (await ask(`¿Quitar ${name} de tus pendientes?`, "Quitar", "Se borran el progreso y los intentos que anotaste. No se puede deshacer.")) actions.removeGoal(name);
+            }}>Quitar</button>
           </td>
         </>}
       </tr>

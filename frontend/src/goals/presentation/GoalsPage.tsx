@@ -1,6 +1,7 @@
 import { useLists } from "../../levels/presentation/useLists";
 import type { Goal } from "../../list/domain/goal";
 import { ProblemAlert } from "../../list/presentation/ProblemAlert";
+import { ask } from "../../shared/presentation/dialogs";
 import { GoalForm } from "./GoalForm";
 import { useGoalActions, useGoals } from "./GoalsContext";
 import { GoalsTable } from "./GoalsTable";
@@ -11,8 +12,8 @@ export function GoalsPage({ notice }: { notice: string }) {
   const goals = useGoals();
   const { lists, status, setStatus } = useLists();
 
-  function complete(goal: Goal) {
-    if (!confirm(`¿Completaste ${goal.name}? Pasa a tu lista con la fecha de hoy.`)) return;
+  async function complete(goal: Goal) {
+    if (!await ask(`¿Completaste ${goal.name}?`, "Lo completé", "Pasa a tu lista con la fecha de hoy.")) return;
     actions.completeGoal(goal, lists);
     setStatus(`¡GG! ${goal.name} ya está en tu lista. Ahí puedes corregir la fecha y agregar el enjoyment.`);
   }
