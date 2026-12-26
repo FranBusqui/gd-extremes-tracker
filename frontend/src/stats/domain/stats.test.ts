@@ -1,5 +1,5 @@
 import { EMPTY, type Entry } from "../../list/domain/entries";
-import { average, byPeriod, calendar, distribution, hardest } from "./stats";
+import { average, byPeriod, calendar, distribution, hardest, record } from "./stats";
 
 const entry = (name: string, date: string | null = null): Entry =>
   ({ ...EMPTY, name, date });
@@ -34,4 +34,12 @@ test("calendar pone cada nivel en su día, de un año o de todos", () => {
   expect(names("")[11][30]).toBe("B,C");
   expect(names("2025")[1]).toHaveLength(28);
   expect(names("2025").flat().filter(Boolean)).toEqual(["B"]);
+});
+
+test("record encuentra el más alto y el más bajo, con empates y sin contar los vacíos", () => {
+  const entries = [90, null, 0, 90].map((enjoyment, i) => ({ ...entry("ABCD"[i]), enjoyment }));
+  const names = (pick: typeof Math.max) => record(entries, "enjoyment", pick).map(e => e.name);
+  expect(names(Math.max)).toEqual(["A", "D"]);
+  expect(names(Math.min)).toEqual(["C"]);
+  expect(record(entries, "attempts", Math.max)).toEqual([]);
 });

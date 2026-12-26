@@ -40,3 +40,10 @@ export function calendar(entries: Entry[], year: string) {
     Array.from({ length: new Date(y, month + 1, 0).getDate() }, (_, day) =>
       byDay.get(toDay(new Date(y, month, day + 1)).slice(5)) ?? []));
 }
+
+/** Los niveles con el valor más alto (Math.max) o más bajo (Math.min) de un dato. Varios si empatan; ninguno si no se anotó en ninguno. */
+export function record(entries: Entry[], field: "attempts" | "enjoyment" | "worstFail", pick: typeof Math.max) {
+  const known = entries.filter(e => e[field] !== null);
+  const value = pick(...known.map(e => e[field]!));
+  return known.filter(e => e[field] === value);
+}
