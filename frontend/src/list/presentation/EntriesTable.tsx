@@ -48,7 +48,8 @@ const COLUMNS = {
   tier: { label: "Tier", title: "Dificultad según la NLW", value: r => tierRank(r.aredl?.tier) },
   aredl: { label: "AREDL", value: r => r.aredl?.position },
   topThen: { label: "Al completarlo", title: "Puesto en la AREDL cuando lo completaste", value: r => r.entry.topThen ?? r.estimate },
-  pointercrate: { label: "Pointercrate", value: r => r.pointercrate?.position },
+  // Los sin rate, después: su puesto es de otra lista.
+  pointercrate: { label: "Pointercrate", value: r => r.pointercrate && r.pointercrate.position + (r.pointercrate.unratedBy === undefined ? 0 : 1000) },
   record: {
     label: "Estado", title: "Estado de tu récord en la AREDL",
     value: r => (r.record ? Object.keys(RECORD_LABELS).indexOf(r.record.status) : null),
@@ -68,10 +69,11 @@ function compare(a: Row, b: Row, { value, descending }: Column) {
   return (x < y ? -1 : x > y ? 1 : 0) * (descending ? -1 : 1);
 }
 
-const position = (level: Level) => (level.legacy ? "Legacy" : `#${level.position}`);
+const position = (level: Level) => (level.legacy ? "Legacy" : `${level.unratedBy === undefined ? "" : "Rated+ "}#${level.position}`);
 
 function PositionCell({ level, missing }: { level?: Level; missing: string }) {
-  return <td className={!level || level.legacy ? "none" : undefined}>{level ? position(level) : missing}</td>;
+  const unrated = level?.unratedBy !== undefined;
+  return <td className={!level || level.legacy || unrated ? "none" : undefined} title={unrated ? "Todavía no tiene rate en el juego" : undefined}>{level ? position(level) : missing}</td>;
 }
 
 /** Cada nivel es una tarjeta. Con poco ancho, sus datos se acomodan y los recuadros se abren con "Editar datos" (.cards en styles.css). */
@@ -140,7 +142,7 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
                 <td className="name">
                   <span className="title">{name}</span>
                   <div className="short">
-                    {[row.aredl && `AREDL ${position(row.aredl)}`, row.pointercrate && `Pointercrate ${position(row.pointercrate)}`].filter(Boolean).join(", ")}
+                    {[row.aredl && `AREDL ${position(row.aredl)}`, row.pointercrate && `${row.pointercrate.unratedBy === undefined ? "Pointercrate " : ""}${position(row.pointercrate)}`].filter(Boolean).join(", ")}
                     {entry.attempts !== null && <div>{entry.attempts.toLocaleString("es")} {entry.attempts === 1 ? "intento" : "intentos"}</div>}
                     {records && <div>Estado: <RecordBadge record={row.record} complete={recordsComplete} /></div>}
                   </div>

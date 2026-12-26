@@ -1,4 +1,4 @@
-import { AREDL_START, findLevel, positionAt, type Lists } from "../domain/levels";
+import { AREDL_START, distinctNames, findLevel, positionAt, type Lists } from "../domain/levels";
 import type { LevelSource } from "./ports";
 
 /** El puesto que tenía el nivel en su fecha, o null si no tenía. Lanza si la AREDL no responde. */
@@ -16,14 +16,16 @@ export function createLevels(levels: LevelSource) {
   async function load(): Promise<Partial<Lists>> {
     const [aredl, pointercrate] = await Promise.allSettled([levels.aredl(), levels.pointercrate()]);
     if (aredl.status === "rejected" || pointercrate.status === "rejected") request = undefined; // que se pueda reintentar
+    const ranked = aredl.status === "fulfilled" ? aredl.value : undefined;
     return {
-      aredl: aredl.status === "fulfilled" ? aredl.value : undefined,
-      pointercrate: pointercrate.status === "fulfilled" ? pointercrate.value : undefined,
+      aredl: ranked,
+      pointercrate: pointercrate.status === "fulfilled"
+        ? distinctNames({ aredl: ranked ?? levels.last().aredl, pointercrate: pointercrate.value }).pointercrate : undefined,
     };
   }
 
   return {
-    last: levels.last,
+    last: () => distinctNames(levels.last()),
     firstList: levels.firstList,
 
     /**

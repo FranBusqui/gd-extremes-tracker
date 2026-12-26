@@ -37,7 +37,7 @@ npm run dev --prefix frontend     # página, en otra: http://localhost:5173
 - Puestos, historial y niveles completados: API de la [AREDL](https://api.aredl.net/v2/docs).
 - Puestos anteriores al 16/8/2022, cuando empieza el historial de la AREDL: se estiman (se ven con «≈») con su primera lista y la fecha en que se verificó cada nivel. Esa lista está en `frontend/src/levels/infrastructure/aredlFirstList.json`.
 - Estado de cada récord: los aprobados salen del perfil público de la AREDL. Los pendientes y rechazados solo los ve su dueño, con una API key propia que va directo del navegador a la AREDL y no se guarda.
-- Top 150 de Pointercrate: su [API](https://pointercrate.com/documentation/demons).
+- Top 150 de Pointercrate: su [API](https://pointercrate.com/documentation/demons). El puesto es el de la Demonlist; los niveles que todavía no tienen rate en el juego llevan el de la Rated+ y se marcan así.
 - Tiers: los de la NLW vienen con la AREDL; los del top 150, de la planilla pública [Listworthy Extreme Demons](https://docs.google.com/spreadsheets/d/15YvW2rRQKlkNpdFMTaRt9CWefDkng6BSh6xRDXSw9r8). Los colores son los de [nlwgd.ca](https://nlwgd.ca).
 
 ## Comprobaciones

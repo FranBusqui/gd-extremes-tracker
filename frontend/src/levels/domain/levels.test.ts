@@ -1,4 +1,4 @@
-import { estimatePosition, findLevel, positionAt } from "./levels";
+import { distinctNames, estimatePosition, findLevel, positionAt } from "./levels";
 
 const aredl = [
   { id: "a", name: "A", position: 1, levelId: 10 },
@@ -10,6 +10,18 @@ test("findLevel busca por nombre y después por levelId", () => {
   expect(findLevel(aredl, { name: "b (solo)", levelId: 20 })?.position).toBe(3);
   expect(findLevel(aredl, { name: "Renombrado", levelId: 10 })?.position).toBe(1);
   expect(findLevel(aredl, { name: "X" })).toBeUndefined();
+});
+
+test("distinctNames agrega el autor solo a los sin rate que se llaman como otro", () => {
+  const level = (name: string, levelId: number, unratedBy?: string) =>
+    ({ id: String(levelId), name, position: 5, levelId, legacy: false, tier: null, unratedBy });
+  const lists = distinctNames({
+    aredl,
+    pointercrate: [level("A", 10), level("Solo en Pointercrate", 11), level("a", 90, "Autor"), level("solo en pointercrate", 91, ""), level("Otro", 92, "Autor")],
+  });
+  expect(lists.pointercrate.map(l => l.name)).toEqual(["A", "Solo en Pointercrate", "a (Autor)", "solo en pointercrate ()", "Otro"]);
+  // El de la AREDL no toma el puesto del que se llama igual.
+  expect(findLevel(lists.pointercrate.slice(2), { name: "A", levelId: 10 })).toBeUndefined();
 });
 
 test("positionAt devuelve el puesto de esa fecha", () => {

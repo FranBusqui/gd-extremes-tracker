@@ -19,6 +19,13 @@ interface ApiLevel {
   nlw_tier?: string | null;
 }
 
+/** En Pointercrate, position es el puesto en la Rated+, que incluye los que todavía no tienen rate en el juego. */
+interface PointercrateLevel extends ApiLevel {
+  /** El puesto en la Demonlist, o null si no tiene rate. */
+  rated_position: number | null;
+  publisher: { name: string };
+}
+
 interface ApiHistoryEvent {
   position: number | null;
   status: string;
@@ -27,6 +34,12 @@ interface ApiHistoryEvent {
 
 const toLevel = (l: ApiLevel): Level =>
   ({ id: String(l.id), name: l.name, position: l.position, levelId: l.level_id, legacy: l.status === "Legacy", tier: l.nlw_tier ?? null });
+
+export function topOfBothLists(levels: PointercrateLevel[]): Level[] {
+  const rated = levels.flatMap(l => (l.rated_position === null ? [] : { ...toLevel(l), position: l.rated_position }));
+  const unrated = levels.filter(l => l.rated_position === null).map(l => ({ ...toLevel(l), unratedBy: l.publisher.name }));
+  return [...rated, ...unrated].filter(l => l.position <= 150);
+}
 
 const read = (key: string): Level[] => JSON.parse(sessionStorage.getItem(key) ?? "[]");
 
@@ -52,11 +65,12 @@ export const httpLevelSource: LevelSource = {
 
   async pointercrate() {
     // La API entrega 100 niveles por página como máximo.
+    // shortcut: 200 alcanzan mientras haya menos de 50 sin rate entre ellos (hoy son 24); si no, pedir otra página.
     const pages = await Promise.all([
-      getJson<ApiLevel[]>(`${POINTERCRATE}?limit=100`),
-      getJson<ApiLevel[]>(`${POINTERCRATE}?limit=50&after=100`),
+      getJson<PointercrateLevel[]>(`${POINTERCRATE}?limit=100`),
+      getJson<PointercrateLevel[]>(`${POINTERCRATE}?limit=100&after=100`),
     ]);
-    return remember("pointercrate", pages.flat().map(toLevel));
+    return remember("pointercrate", topOfBothLists(pages.flat()));
   },
 
   async history(level) {

@@ -8,6 +8,8 @@ export interface Level {
   legacy: boolean;
   /** Tier de dificultad de la NLW, o null si no tiene. */
   tier: string | null;
+  /** Quién lo publicó, solo en los que todavía no tienen rate en el juego: su puesto es el de la Rated+ de Pointercrate. */
+  unratedBy?: string;
 }
 
 export interface Lists {
@@ -50,6 +52,17 @@ function indexOf(list: Level[]) {
 export function findLevel(list: Level[], { name, levelId }: { name: string; levelId?: number | null }) {
   const { byName, byId } = indexOf(list);
   return byName.get(name.trim().toLowerCase()) ?? (levelId == null ? undefined : byId.get(levelId));
+}
+
+/** Un nivel sin rate puede llamarse igual que otro que sí tiene: se le agrega quién lo publicó, como hace la AREDL. */
+export function distinctNames({ aredl, pointercrate }: Lists): Lists {
+  const rated = pointercrate.filter(l => l.unratedBy === undefined);
+  return {
+    aredl,
+    pointercrate: pointercrate.map(l =>
+      l.unratedBy !== undefined && (findLevel(aredl, { name: l.name }) ?? findLevel(rated, { name: l.name }))
+        ? { ...l, name: `${l.name} (${l.unratedBy})` } : l),
+  };
 }
 
 /** Puesto al terminar ese día (hora local). El historial va del más nuevo al más viejo. */

@@ -8,7 +8,7 @@ export interface LevelSource {
   /** La primera lista de la AREDL (AREDL_START), del más difícil al más fácil. */
   firstList: readonly FirstLevel[];
   aredl(): Promise<Level[]>;
-  /** Solo el top 150. */
+  /** El top 150 de la Demonlist y, después, los que no tienen rate del top 150 de la Rated+. */
   pointercrate(): Promise<Level[]>;
   /** Cambios de puesto en la AREDL, del más nuevo al más viejo. */
   history(level: Level): Promise<PositionChange[]>;
