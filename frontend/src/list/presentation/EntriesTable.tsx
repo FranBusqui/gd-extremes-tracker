@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { AREDL_START, estimatePosition, findLevel, type Level, type Lists } from "../../levels/domain/levels";
 import { useLevels } from "../../levels/presentation/LevelsContext";
+import { ProgressBar } from "../../levels/presentation/ProgressBar";
 import { TierBadge } from "../../levels/presentation/TierBadge";
 import { tierRank, tierStyle } from "../../levels/presentation/tiers";
 import type { Records } from "../../records/domain/records";
@@ -101,12 +102,14 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
     );
   }
 
+  const columns = (Object.entries(COLUMNS) as [SortKey, Column][]).filter(([key]) => key !== "record" || records !== undefined);
+
   return (
-    <div className="scroll">
+    <div className="scroll played">
       <table>
         <thead>
           <tr>
-            {(Object.entries(COLUMNS) as [SortKey, Column][]).filter(([key]) => key !== "record" || records !== undefined).map(([key, { label, title, descending }]) => (
+            {columns.map(([key, { label, title, descending }]) => (
               <th key={key} data-sort={key} aria-sort={key !== sort ? undefined : descending ? "descending" : "ascending"}>
                 <button title={title} onClick={() => setSort(key)}>{label}</button>
               </th>
@@ -119,54 +122,59 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
             const { entry, index } = row;
             const { name } = entry;
             return (
-              <tr key={name} style={tierStyle(row.aredl?.tier)}>
-                <td className="rank">{index + 1}</td>
-                <td className="name">
-                  {name}
-                  {entry.notes && <p>{entry.notes}</p>}
-                  {entry.video && <a href={entry.video} target="_blank" rel="noreferrer" aria-label={`Ver video de ${name}`}>Ver video</a>}
-                  {!readOnly && <details>
-                    <summary aria-label={`Editar nota y video de ${name}`}>Editar nota y video</summary>
-                    <label>Nota (se ve en tu perfil si es público) <CellInput
-                      maxLength={500} value={entry.notes}
-                      onCommit={value => tracker.updateEntry(name, { notes: value?.trim() || null })}
-                    /></label>
-                    <label>Link al video <CellInput
-                      type="url" pattern="https?://\S+" maxLength={500} placeholder="https://" value={entry.video}
-                      title="Una dirección que empiece con http:// o https://"
-                      onCommit={video => tracker.updateEntry(name, { video })}
-                    /></label>
-                  </details>}
-                </td>
-                <td><TierBadge tier={row.aredl?.tier} /></td>
-                <PositionCell level={row.aredl} missing="—" />
-                {numberCell(row, "topThen", `Puesto de ${name} al completarlo`, { min: 1 })}
-                <PositionCell level={row.pointercrate} missing={pointercrate.length ? "Fuera del 150" : "—"} />
-                {records !== undefined && <td>{records ? <RecordBadge record={row.record} complete={recordsComplete} /> : "—"}</td>}
-                {numberCell(row, "attempts", `Intentos en ${name}`, { min: 1 })}
-                {numberCell(row, "worstFail", `Worst fail en ${name}`, { min: 0, max: 100, step: "any" })}
-                {numberCell(row, "enjoyment", `Enjoyment de ${name}`, { min: 0, max: 100, step: "any" })}
-                <td>
-                  {readOnly ? entry.date?.split("-").reverse().join("/") ?? "—" : <CellInput
-                    className="date" type="date" min={GD_RELEASE} max={today()}
-                    aria-label={`Fecha en que completaste ${name}`} value={entry.date}
-                    onCommit={date => {
-                      tracker.updateEntry(name, { date });
-                      if (date) onDate?.(name, date);
-                    }}
-                  />}
-                </td>
-                {!readOnly && <td>
-                  <button
-                    className="del" aria-label={`Quitar ${name}`}
-                    onClick={async () => {
-                      if (await ask(`¿Quitar ${name} de tu lista?`, "Quitar", "Se borra todo lo que anotaste de este nivel. No se puede deshacer.")) tracker.removeEntry(name);
-                    }}
-                  >
-                    Quitar
-                  </button>
-                </td>}
-              </tr>
+              <Fragment key={name}>
+                <tr style={tierStyle(row.aredl?.tier)}>
+                  <td className="rank" rowSpan={2}>{index + 1}</td>
+                  <td className="name">
+                    {name}
+                    {entry.notes && <p>{entry.notes}</p>}
+                    {entry.video && <a href={entry.video} target="_blank" rel="noreferrer" aria-label={`Ver video de ${name}`}>Ver video</a>}
+                    {!readOnly && <details>
+                      <summary aria-label={`Editar nota y video de ${name}`}>Editar nota y video</summary>
+                      <label>Nota (se ve en tu perfil si es público) <CellInput
+                        maxLength={500} value={entry.notes}
+                        onCommit={value => tracker.updateEntry(name, { notes: value?.trim() || null })}
+                      /></label>
+                      <label>Link al video <CellInput
+                        type="url" pattern="https?://\S+" maxLength={500} placeholder="https://" value={entry.video}
+                        title="Una dirección que empiece con http:// o https://"
+                        onCommit={video => tracker.updateEntry(name, { video })}
+                      /></label>
+                    </details>}
+                  </td>
+                  <td><TierBadge tier={row.aredl?.tier} /></td>
+                  <PositionCell level={row.aredl} missing="—" />
+                  {numberCell(row, "topThen", `Puesto de ${name} al completarlo`, { min: 1 })}
+                  <PositionCell level={row.pointercrate} missing={pointercrate.length ? "Fuera del 150" : "—"} />
+                  {records !== undefined && <td>{records ? <RecordBadge record={row.record} complete={recordsComplete} /> : "—"}</td>}
+                  {numberCell(row, "attempts", `Intentos en ${name}`, { min: 1 })}
+                  {numberCell(row, "worstFail", `Worst fail en ${name}`, { min: 0, max: 100, step: "any" })}
+                  {numberCell(row, "enjoyment", `Enjoyment de ${name}`, { min: 0, max: 100, step: "any" })}
+                  <td>
+                    {readOnly ? entry.date?.split("-").reverse().join("/") ?? "—" : <CellInput
+                      className="date" type="date" min={GD_RELEASE} max={today()}
+                      aria-label={`Fecha en que completaste ${name}`} value={entry.date}
+                      onCommit={date => {
+                        tracker.updateEntry(name, { date });
+                        if (date) onDate?.(name, date);
+                      }}
+                    />}
+                  </td>
+                  {!readOnly && <td>
+                    <button
+                      className="del" aria-label={`Quitar ${name}`}
+                      onClick={async () => {
+                        if (await ask(`¿Quitar ${name} de tu lista?`, "Quitar", "Se borra todo lo que anotaste de este nivel. No se puede deshacer.")) tracker.removeEntry(name);
+                      }}
+                    >
+                      Quitar
+                    </button>
+                  </td>}
+                </tr>
+                <tr className="progress-row" style={tierStyle(row.aredl?.tier)}>
+                  <td colSpan={columns.length - (readOnly ? 1 : 0)}><ProgressBar percent={entry.worstFail} completed /></td>
+                </tr>
+              </Fragment>
             );
           })}
         </tbody>

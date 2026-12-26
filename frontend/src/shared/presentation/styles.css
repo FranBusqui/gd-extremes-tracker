@@ -7,6 +7,8 @@
   --line: light-dark(#d5dddb, #303b3c);
   --accent: light-dark(#b3202e, #ff7a75);
   --on-accent: light-dark(#fff, #2a0808);
+  --track: light-dark(#cdd7f5, #0a1130);
+  --track-edge: light-dark(#33437f, #0a1130);
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif; }
@@ -122,6 +124,18 @@ button:disabled { opacity: .5; cursor: default; }
 .days span { padding: 4px 0; border-radius: 4px; }
 .days .done { background: var(--tier, var(--accent)); color: var(--on-tier, var(--on-accent)); font-weight: bold; box-shadow: inset 0 0 0 1px var(--muted); }
 .calendar ul { margin: 8px 0 0; padding: 0; list-style: none; font-size: .875rem; overflow-wrap: anywhere; }
+/* La fila de la barra va debajo de la del nivel. Con barra, la fila no se tiñe: el color lo lleva ella. */
+.played #rows td { background: none; }
+.played #rows td:first-child { border-left: 0; }
+.played #rows .progress-row td { border-top: 0; padding: 0 12px 14px 8px; }
+/* Fija al deslizar la tabla de costado: en el celular se ve entera. 100cqw es el ancho visible (.played). */
+.played { container-type: inline-size; }
+.progress { position: sticky; left: 12px; width: min(100%, 100cqw - 24px); height: 12px; border-radius: 6px; background: var(--track); box-shadow: 0 0 0 2px var(--track-edge); }
+.progress span { position: absolute; inset: 0; border-radius: inherit; }
+.progress .reached { background: var(--tier, var(--muted)); clip-path: inset(0 calc(100% - var(--at) * 1%) 0 0); box-shadow: inset 0 0 0 1px #fff3; } /* el negro de "Fuck" se pierde sin borde */
+.progress .once { background: color-mix(in srgb, var(--tier, var(--muted)) 35%, #fff); clip-path: inset(0 0 0 calc(var(--at) * 1%)); }
+.progress .mark { inset: -4px auto -4px calc(var(--at) * 1%); width: 4px; margin-left: -2px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 2px var(--track-edge); }
+@media (prefers-reduced-motion: no-preference) { .progress span { transition: clip-path .3s, left .3s; } }
 .record { display: inline-block; padding: 2px 10px; border: 1px solid; border-radius: 99px; font-size: .875rem; }
 .record.approved { color: light-dark(#17692f, #7fd99a); }
 .record.denied { color: var(--accent); }
