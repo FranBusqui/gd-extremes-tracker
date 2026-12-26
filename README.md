@@ -68,7 +68,7 @@ Un bloque solo tiene las capas que necesita. `main.tsx` y `main.ts` conectan los
 
 | Bloque | Qué es | `frontend/` | `backend/` |
 |---|---|---|---|
-| `shared` | Lo que usan varios bloques: fechas, HTTP, base de datos, estilos | sí | sí |
+| `shared` | Lo que usan varios bloques: fechas, HTTP, base de datos, estilos, avisos | sí | sí |
 | `levels` | Los niveles de la AREDL y Pointercrate: puestos, historial, tiers y el buscador | sí | |
 | `records` | Los récords del usuario en la AREDL | sí | sí |
 | `list` | Los niveles completados: tabla, orden, importación y guardado | sí | sí |

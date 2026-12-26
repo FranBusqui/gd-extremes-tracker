@@ -24,6 +24,7 @@ import { QualityPage } from "./quality/presentation/QualityPage";
 import { httpRecords } from "./records/infrastructure/httpRecords";
 import { RecordsContext } from "./records/presentation/RecordsContext";
 import { StatsPage } from "./stats/presentation/StatsPage";
+import { ask } from "./shared/presentation/dialogs";
 import "./shared/presentation/styles.css";
 
 const local = createLocalStorageEntries();
@@ -70,7 +71,7 @@ async function openList() {
     if (current.user) {
       const remote = await loadHttpEntries();
       const count = local.get().length + local.goals().length;
-      if (remote.isNew && count && confirm(`¿Copiar a tu cuenta los ${count} niveles guardados en este navegador?`))
+      if (remote.isNew && count && await ask("¿Copiar tu lista a tu cuenta?", "Copiar", `Hay ${count} niveles guardados en este navegador y tu cuenta está vacía.`))
         remote.save(local.get(), local.goals());
       repository = remote;
     }

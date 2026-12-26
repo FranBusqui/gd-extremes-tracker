@@ -1,6 +1,7 @@
 import { useRef, type ChangeEvent } from "react";
 import type { Entry } from "../../list/domain/entries";
 import { useTracker } from "../../list/presentation/TrackerContext";
+import { ask, tell } from "../../shared/presentation/dialogs";
 import { parseBackup } from "../application/backup";
 import { downloadBackup } from "./downloadBackup";
 
@@ -17,10 +18,10 @@ export function Backup({ entries }: { entries: Entry[] }) {
       const current = tracker.goals().length;
       const replaced = `${entries.length} niveles por los ${next.entries.length} de la copia` +
         (next.goals ? `, y tus ${current} pendientes por los ${next.goals.length} de la copia` : "");
-      if ((entries.length || current) && !confirm(`Esto reemplaza tus ${replaced}. ¿Continuar?`)) return;
+      if ((entries.length || current) && !await ask("¿Cargar esta copia?", "Reemplazar", `Esto reemplaza tus ${replaced}. No se puede deshacer.`)) return;
       tracker.save(next.entries, next.goals);
     } catch (err) {
-      alert(`No pude cargar la copia: ${(err as Error).message}`);
+      tell("No pude cargar la copia", (err as Error).message);
     } finally {
       input.value = "";
     }
