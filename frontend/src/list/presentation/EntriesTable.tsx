@@ -155,7 +155,7 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
                   </button>}
                   {!readOnly && <details>
                     <summary aria-label={`Editar nota y video de ${name}`}>Editar nota y video</summary>
-                    <label>Nota (se ve en tu perfil si es público) <CellInput
+                    <label>Nota (se ve en tu perfil) <CellInput
                       maxLength={500} value={entry.notes}
                       onCommit={value => tracker.updateEntry(name, { notes: value?.trim() || null })}
                     /></label>

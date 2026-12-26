@@ -26,7 +26,7 @@ function describe({ entries }: Profile) {
 interface Props {
   id: string;
   query: URLSearchParams;
-  /** null: no existe o es privado. undefined: no se pudo cargar. */
+  /** null: no existe. undefined: no se pudo cargar. */
   loading: Promise<Profile | null | undefined>;
 }
 
@@ -38,7 +38,7 @@ export function ProfilePage({ id, query, loading }: Props) {
   return (
     <main>
       {!profile && <p role="status">
-        {profile === null ? "Este perfil no existe o es privado." : "No pude cargar el perfil. Recarga la página para reintentar."}
+        {profile === null ? "Este perfil no existe." : "No pude cargar el perfil. Recarga la página para reintentar."}
       </p>}
       {profile && <>
         <header className="profile">

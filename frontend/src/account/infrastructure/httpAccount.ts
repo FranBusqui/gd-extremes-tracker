@@ -8,7 +8,6 @@ export const httpAccount: AccountService = {
     await send("POST", "/api/auth/logout");
     forgetSubmissions();
   },
-  setPublic: async isPublic => void await send("PATCH", "/api/me", { isPublic }),
   async deleteAccount() {
     await send("DELETE", "/api/me");
     forgetSubmissions();

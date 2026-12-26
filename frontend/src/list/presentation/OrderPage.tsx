@@ -13,7 +13,7 @@ export function OrderPage({ notice }: { notice: string }) {
       <header>
         <div>
           <h1>Mi dificultad</h1>
-          <p>Tu opinión: del más difícil al más fácil para ti, aunque la AREDL diga otra cosa. Arrastra un nivel, usa las flechas o escribe su puesto. Se guarda solo y se ve en tu perfil si es público.</p>
+          <p>Tu opinión: del más difícil al más fácil para ti, aunque la AREDL diga otra cosa. Arrastra un nivel, usa las flechas o escribe su puesto. Se guarda solo y se ve en tu perfil.</p>
         </div>
       </header>
       {notice && <p className="alert">{notice}</p>}

@@ -13,7 +13,7 @@ export function QualityPage({ notice }: { notice: string }) {
       <header>
         <div>
           <h1>Ranking por calidad</h1>
-          <p>Puntúa cada nivel de 0 a 100. Con los tres puntajes entra en el ranking. Se guarda solo y no cambia el orden de tu lista. Se ve en tu perfil si es público.</p>
+          <p>Puntúa cada nivel de 0 a 100. Con los tres puntajes entra en el ranking. Se guarda solo y no cambia el orden de tu lista. Se ve en tu perfil.</p>
         </div>
       </header>
       {notice && <p className="alert">{notice}</p>}

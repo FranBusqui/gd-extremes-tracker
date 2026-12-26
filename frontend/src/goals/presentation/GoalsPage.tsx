@@ -23,7 +23,7 @@ export function GoalsPage({ notice }: { notice: string }) {
       <header>
         <div>
           <h1>Mis pendientes</h1>
-          <p>Los niveles que estás jugando y los que quieres pasarte. Se ven en tu perfil si es público.</p>
+          <p>Los niveles que estás jugando y los que quieres pasarte. Se ven en tu perfil.</p>
         </div>
       </header>
       {notice && <p className="alert">{notice}</p>}
