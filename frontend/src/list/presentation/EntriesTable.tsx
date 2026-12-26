@@ -164,7 +164,7 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
                     <button
                       className="del" aria-label={`Quitar ${name}`}
                       onClick={async () => {
-                        if (await ask(`¿Quitar ${name} de tu lista?`, "Quitar", "Se borra todo lo que anotaste de este nivel. No se puede deshacer.")) tracker.removeEntry(name);
+                        if (await ask(`¿Quitar ${name} de tu lista?`, "Quitar", "Se borra todo lo que anotaste de este nivel. No se puede deshacer.", true)) tracker.removeEntry(name);
                       }}
                     >
                       Quitar

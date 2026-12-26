@@ -53,7 +53,7 @@ export function GoalsTable({ goals: unsorted, lists, onComplete, readOnly = fals
             <td><button aria-label={`Completé ${name}`} disabled={!lists.aredl.length} onClick={() => onComplete?.(goal)}>Lo completé</button></td>
             <td>
               <button aria-label={`Quitar ${name}`} onClick={async () => {
-                if (await ask(`¿Quitar ${name} de tus pendientes?`, "Quitar", "Se borran el progreso y los intentos que anotaste. No se puede deshacer.")) actions.removeGoal(name);
+                if (await ask(`¿Quitar ${name} de tus pendientes?`, "Quitar", "Se borran el progreso y los intentos que anotaste. No se puede deshacer.", true)) actions.removeGoal(name);
               }}>Quitar</button>
             </td>
           </>}
