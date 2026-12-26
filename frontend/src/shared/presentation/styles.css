@@ -268,6 +268,7 @@ dialog ol { margin: 0 0 12px; padding-left: 20px; }
 .missing { max-height: 45vh; overflow-y: auto; margin: 0; padding: 0; list-style: none; border-block: 1px solid var(--line); }
 .missing label { display: flex; align-items: center; gap: 10px; padding: 6px 4px; font-size: 1rem; color: var(--ink); cursor: pointer; }
 .missing input { width: auto; }
+.records-note { margin: 12px 0; font-size: .875rem; color: var(--muted); }
 .missing .record { margin-left: auto; }
 dialog a { color: var(--accent); }
 .tier { display: inline-block; padding: 2px 10px; border-radius: 99px; background: var(--tier); color: var(--on-tier); font-size: .875rem; white-space: nowrap; }

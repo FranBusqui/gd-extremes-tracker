@@ -6,6 +6,7 @@ import { AddForm } from "../../list/presentation/AddForm";
 import { EntriesTable } from "../../list/presentation/EntriesTable";
 import { ProblemAlert } from "../../list/presentation/ProblemAlert";
 import { useEntries, useTracker } from "../../list/presentation/TrackerContext";
+import { RecordsNote } from "../../records/presentation/RecordsNote";
 import { useRecords } from "../../records/presentation/useRecords";
 
 interface Props {
@@ -49,6 +50,7 @@ export function HomePage({ session: { user, loginAvailable }, notice }: Props) {
       <ProblemAlert />
       <AddForm lists={lists} onDate={recordPositionThen} />
       <p id="status" role="status">{status}</p>
+      {records && entries.length > 0 && <RecordsNote checkedAt={checkedAt} />}
       <EntriesTable entries={entries} lists={lists} onDate={recordPositionThen} records={records} recordsComplete={checkedAt !== null} />
     </main>
   );
