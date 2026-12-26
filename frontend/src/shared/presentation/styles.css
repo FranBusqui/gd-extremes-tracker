@@ -50,16 +50,12 @@ html { scroll-padding-top: 72px; } /* que el menú fijo no tape lo que recibe el
   .menu .sections [aria-current]:hover { border-color: #fff; }
   .menu .login:hover { background: #a5f06c; }
   /* Mientras salta, el botón sigue ocupando su lugar: si no, el mouse queda afuera y el salto se repite. */
-  .menu:has(.sections) :is(.brand, .sections a, .who, .login):hover::before { content: ""; position: absolute; inset: 0 0 -9px; }
+  .menu:has(.sections) :is(.brand, .sections a, .who, .login):hover::before { content: ""; position: absolute; inset: 0 0 -5px; }
 }
 @media (min-width: 961px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .menu:has(.sections) :is(.brand, .sections a, .who, .login):hover { animation: hop .4s; }
+  .menu:has(.sections) :is(.brand, .sections a, .who, .login):hover { animation: hop .3s; }
 }
-@keyframes hop {
-  0%, 70%, 100% { translate: 0 0; }
-  35% { translate: 0 -7px; animation-timing-function: ease-in; }
-  85% { translate: 0 -2px; }
-}
+@keyframes hop { 50% { translate: 0 -3px; } }
 #account { inset: 68px max(16px, (100vw - 1480px) / 2 + 16px) auto auto; width: 240px; margin: 0; padding: 12px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px #0004; }
 #account:popover-open { display: grid; gap: 8px; }
 #account label { display: flex; align-items: center; gap: 8px; padding: 6px 4px; font-size: 1rem; color: var(--ink); }
