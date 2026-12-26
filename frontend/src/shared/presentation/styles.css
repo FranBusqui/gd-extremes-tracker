@@ -86,7 +86,7 @@ form button { background: var(--accent); border-color: var(--accent); color: var
 .scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
 table { width: 100%; min-width: 1420px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: 8px; text-align: center; white-space: nowrap; }
-th, .name { font-variant-numeric: normal; } /* las cifras parejas de Rubik también separan los paréntesis */
+th, .name, .charts td { font-variant-numeric: normal; } /* las cifras parejas de Rubik también separan los paréntesis */
 th[data-sort=name], td.name { text-align: left; }
 tr + tr td { border-top: 1px solid var(--line); }
 thead { border-bottom: 1px solid var(--line); }
