@@ -18,6 +18,8 @@ const pool = new Pool({ connectionString, options: "-c search_path=api_test" });
 const completed = [{ name: "Bloodbath", levelId: 10565740, achievedAt: "2026-02-05T20:00:00Z" }];
 const accountStore = createPostgresAccounts(pool);
 const listStore = createPostgresLists(pool);
+const submissionStore = createPostgresSubmissions(pool);
+const completedLevels = { of: async (id: string) => (id === "sin-perfil" ? null : completed) };
 const app = buildApp({
   accounts: createAccounts(accountStore, {
     loginUrl: state => `https://discord.test/?state=${state}`,
@@ -27,9 +29,9 @@ const app = buildApp({
     },
   }),
   lists: createLists(listStore),
-  completed: { of: async id => (id === "sin-perfil" ? null : completed) },
-  submissions: createPostgresSubmissions(pool),
-  profiles: createProfiles(accountStore, listStore),
+  completed: completedLevels,
+  submissions: submissionStore,
+  profiles: createProfiles(accountStore, listStore, submissionStore, completedLevels),
 }, { appUrl: "http://app.test", loginAvailable: true });
 
 before(async () => {
@@ -54,6 +56,8 @@ const entry = (name: string, rest = {}) =>
   ({ name, levelId: null, attempts: null, enjoyment: null, date: null, topThen: null, worstFail: null, video: null, notes: null, gameplay: null, decoration: null, song: null, ...rest });
 
 const goal = (name: string, rest = {}) => ({ name, levelId: null, attempts: null, progress: null, ...rest });
+
+const submission = (level: string, rest = {}) => ({ level, status: "pending", note: null, video: null, date: null, ...rest });
 
 test("sin sesión no hay acceso a la lista", async () => {
   assert.deepEqual((await app.inject("/api/me")).json(), { loginAvailable: true, user: null });
@@ -151,7 +155,11 @@ test("el perfil de cualquiera se ve sin sesión, y no expone el ID de Discord", 
   const { cookies } = await login("fede");
   await app.inject({ method: "PUT", url: "/api/list", cookies, payload: { version: 0, entries: [entry("A")], goals: [goal("B")] } });
   const { id } = (await app.inject({ url: "/api/me", cookies })).json().user;
-  assert.deepEqual((await app.inject(`/api/profiles/${id}`)).json(), { name: "Usuario fede", avatarUrl: null, entries: [entry("A")], goals: [goal("B")] });
+  assert.deepEqual((await app.inject(`/api/profiles/${id}`)).json(), { name: "Usuario fede", avatarUrl: null, entries: [entry("A")], goals: [goal("B")], submissions: null });
+  await app.inject({ method: "PUT", url: "/api/me/submissions", cookies, payload: { submissions: [submission("a", { status: "denied" })] } });
+  assert.deepEqual((await app.inject(`/api/profiles/${id}`)).json().submissions.submissions, [submission("a", { status: "denied" })]);
+  assert.deepEqual((await app.inject(`/api/profiles/${id}/completed`)).json(), completed);
+  assert.equal((await app.inject(`/api/profiles/${id.replace(/^./, id[0] === "0" ? "1" : "0")}/completed`)).statusCode, 404);
   assert.equal((await app.inject("/api/profiles/no-es-un-id")).statusCode, 400);
 });
 
@@ -161,8 +169,6 @@ test("entrega los niveles completados en la AREDL", async () => {
   const none = await login("sin-perfil");
   assert.equal((await app.inject({ url: "/api/me/completed", cookies: none.cookies })).statusCode, 404);
 });
-
-const submission = (level: string, rest = {}) => ({ level, status: "pending", note: null, video: null, date: null, ...rest });
 
 test("guarda los envíos a la AREDL en la cuenta, y cada consulta reemplaza a la anterior", async () => {
   const [{ cookies }, other] = [await login("leo"), await login("mara")];

@@ -31,11 +31,12 @@ if (!loginAvailable) console.warn("Sin inicio de sesión: faltan las credenciale
 
 const accountStore = createPostgresAccounts(pool);
 const listStore = createPostgresLists(pool);
+const submissionStore = createPostgresSubmissions(pool);
 const app = buildApp({
   accounts: createAccounts(accountStore, discord),
   lists: createLists(listStore),
   completed: aredlCompletedLevels,
-  submissions: createPostgresSubmissions(pool),
-  profiles: createProfiles(accountStore, listStore),
+  submissions: submissionStore,
+  profiles: createProfiles(accountStore, listStore, submissionStore, aredlCompletedLevels),
 }, { appUrl: APP_URL, loginAvailable, logger: true });
 await app.listen({ port: Number(PORT), host: HOST });
