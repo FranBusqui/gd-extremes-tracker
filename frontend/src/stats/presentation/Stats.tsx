@@ -87,8 +87,7 @@ function Charts({ entries, lists }: { entries: Entry[]; lists: Lists }) {
   const years = byPeriod(entries, "year");
   const months = byPeriod(entries, "month");
   const order = [...years.keys()].sort();
-  const latestFirst = order.toReversed(); // para elegir uno, el actual a mano
-  const year = years.has(chosenYear) ? chosenYear : latestFirst[0];
+  const year = years.has(chosenYear) ? chosenYear : order.at(-1);
 
   const period = (label: string, completed: Entry[] = []): Bar =>
     ({ label, count: completed.length, detail: hardest(completed, aredl)?.name ?? "" });
@@ -104,7 +103,7 @@ function Charts({ entries, lists }: { entries: Entry[]; lists: Lists }) {
       <Bars title="Por año, con el más difícil" total={entries.length} bars={order.map(y => period(y, years.get(y)))} />
       {year && <Bars title="Por mes, con el más difícil" bars={MONTHS.map((month, i) => period(month, months.get(`${year}-${String(i + 1).padStart(2, "0")}`)))}>
         <label>Año <select value={year} onChange={ev => setChosenYear(ev.target.value)}>
-          {latestFirst.map(y => <option key={y}>{y}</option>)}
+          {order.map(y => <option key={y}>{y}</option>)}
         </select></label>
       </Bars>}
       {order.length > 0 && <section>
@@ -122,7 +121,7 @@ function Charts({ entries, lists }: { entries: Entry[]; lists: Lists }) {
           </tbody>
         </table>
       </section>}
-      {year && <Calendar entries={entries} lists={lists} years={latestFirst} />}
+      {year && <Calendar entries={entries} lists={lists} years={order} />}
     </div>
   );
 }
