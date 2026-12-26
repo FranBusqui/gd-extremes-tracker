@@ -1,4 +1,6 @@
+import { Fragment } from "react";
 import { findLevel, type Lists } from "../../levels/domain/levels";
+import { ProgressBar } from "../../levels/presentation/ProgressBar";
 import { TierBadge } from "../../levels/presentation/TierBadge";
 import { tierStyle } from "../../levels/presentation/tiers";
 import type { Goal } from "../../list/domain/goal";
@@ -39,27 +41,32 @@ export function GoalsTable({ goals: unsorted, lists, onComplete, readOnly = fals
     const { name } = goal;
     const level = findLevel(lists.aredl, goal);
     return (
-      <tr key={`level-${name}`} style={tierStyle(level?.tier)}>
-        <td className="name">{name}</td>
-        <td><TierBadge tier={level?.tier} /></td>
-        <td className={level && !level.legacy ? undefined : "none"}>{level ? (level.legacy ? "Legacy" : `#${level.position}`) : "—"}</td>
-        {numberCell(goal, "progress", `Progreso en ${name}`, { min: 0, max: 99.99, step: "any" })}
-        {numberCell(goal, "attempts", `Intentos en ${name}`, { min: 1 })}
-        {!readOnly && <>
-          {/* Sin la AREDL no se sabe en qué lugar de la lista va. */}
-          <td><button aria-label={`Completé ${name}`} disabled={!lists.aredl.length} onClick={() => onComplete?.(goal)}>Lo completé</button></td>
-          <td>
-            <button aria-label={`Quitar ${name}`} onClick={async () => {
-              if (await ask(`¿Quitar ${name} de tus pendientes?`, "Quitar", "Se borran el progreso y los intentos que anotaste. No se puede deshacer.")) actions.removeGoal(name);
-            }}>Quitar</button>
-          </td>
-        </>}
-      </tr>
+      <Fragment key={`level-${name}`}>
+        <tr style={tierStyle(level?.tier)}>
+          <td className="name">{name}</td>
+          <td><TierBadge tier={level?.tier} /></td>
+          <td className={level && !level.legacy ? undefined : "none"}>{level ? (level.legacy ? "Legacy" : `#${level.position}`) : "—"}</td>
+          {numberCell(goal, "progress", `Progreso en ${name}`, { min: 0, max: 99.99, step: "any" })}
+          {numberCell(goal, "attempts", `Intentos en ${name}`, { min: 1 })}
+          {!readOnly && <>
+            {/* Sin la AREDL no se sabe en qué lugar de la lista va. */}
+            <td><button aria-label={`Completé ${name}`} disabled={!lists.aredl.length} onClick={() => onComplete?.(goal)}>Lo completé</button></td>
+            <td>
+              <button aria-label={`Quitar ${name}`} onClick={async () => {
+                if (await ask(`¿Quitar ${name} de tus pendientes?`, "Quitar", "Se borran el progreso y los intentos que anotaste. No se puede deshacer.")) actions.removeGoal(name);
+              }}>Quitar</button>
+            </td>
+          </>}
+        </tr>
+        {started(goal) && <tr className="progress-row" style={tierStyle(level?.tier)}>
+          <td colSpan={readOnly ? 5 : 7}><ProgressBar percent={goal.progress} /></td>
+        </tr>}
+      </Fragment>
     );
   }
 
   return (
-    <div className="scroll compact">
+    <div className="scroll compact played">
       {goals.length > 0 ? (
         <table>
           <thead>
