@@ -50,7 +50,7 @@ export function HomePage({ session: { user, loginAvailable }, notice }: Props) {
       <ProblemAlert />
       <AddForm lists={lists} onDate={recordPositionThen} />
       <p id="status" role="status">{status}</p>
-      {records && entries.length > 0 && <RecordsNote checkedAt={checkedAt} />}
+      {user && entries.length > 0 && <RecordsNote checkedAt={records ? checkedAt : undefined} />}
       <EntriesTable entries={entries} lists={lists} onDate={recordPositionThen} records={records} recordsComplete={checkedAt !== null} />
     </main>
   );
