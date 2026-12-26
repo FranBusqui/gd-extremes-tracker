@@ -1,24 +1,24 @@
 import { useState } from "react";
 import type { Level, Lists } from "../../levels/domain/levels";
 import { useEntries, useTracker } from "../../list/presentation/TrackerContext";
-import type { Records, RecordStatus, Submission } from "../../records/domain/records";
+import type { Records, RecordStatus, SavedSubmissions, Submission } from "../../records/domain/records";
 import { RECORD_LABELS } from "../../records/presentation/RecordBadge";
+import { useRecordSource } from "../../records/presentation/RecordsContext";
 import { SubmissionsDialog } from "../../records/presentation/SubmissionsDialog";
-import type { User } from "../application/ports";
 
 interface Props {
-  user: User;
   lists: Lists;
   setStatus: (text: string) => void;
   records: Records | null;
   /** false: solo se conocen los récords aprobados. */
   recordsComplete: boolean;
-  onSubmissions: (submissions: Submission[]) => void;
+  onSubmissions: (saved: SavedSubmissions) => void;
 }
 
 /** Traer a la lista lo que la AREDL ya sabe de esta cuenta. */
-export function ImportActions({ user, lists, setStatus, records, recordsComplete, onSubmissions }: Props) {
+export function ImportActions({ lists, setStatus, records, recordsComplete, onSubmissions }: Props) {
   const tracker = useTracker();
+  const source = useRecordSource();
   const entries = useEntries();
   const [importing, setImporting] = useState(false);
 
@@ -53,18 +53,23 @@ export function ImportActions({ user, lists, setStatus, records, recordsComplete
     }
   }
 
-  function showSubmissions(submissions: Submission[]) {
-    onSubmissions(submissions);
+  async function showSubmissions(submissions: Submission[]) {
+    onSubmissions({ submissions, updatedAt: new Date().toISOString() });
     const counts = (Object.entries(RECORD_LABELS) as [RecordStatus, string][])
       .map(([status, label]) => [label, submissions.filter(s => s.status === status).length] as const)
       .filter(([, count]) => count);
     setStatus(`Envíos en la AREDL: ${submissions.length}. ${counts.map(([label, count]) => `${label}: ${count}`).join(" · ")}`);
+    try {
+      await source.saveSubmissions(submissions);
+    } catch {
+      setStatus("Traje tus envíos de la AREDL, pero no pude guardarlos en tu cuenta: al recargar se pierden. Vuelve a intentarlo con «Ver mis envíos».");
+    }
   }
 
   return <>
     <button onClick={importLevels} disabled={importing || !lists.aredl.length}>Importar de la AREDL</button>
     <SubmissionsDialog
-      userId={user.id} entries={entries} lists={lists} records={records} complete={recordsComplete} disabled={importing}
+      entries={entries} lists={lists} records={records} complete={recordsComplete} disabled={importing}
       onLoad={showSubmissions} onAdd={addRecords}
     />
   </>;

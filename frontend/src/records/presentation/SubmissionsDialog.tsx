@@ -5,7 +5,6 @@ import { RecordBadge } from "./RecordBadge";
 import { useRecordSource } from "./RecordsContext";
 
 interface Props {
-  userId: string;
   /** La lista del usuario. */
   entries: Parameters<typeof missingLevels>[0];
   lists: Lists;
@@ -72,7 +71,7 @@ function MissingForm({ missing, undated, records, onAdd, onRefresh, onClose }: {
 }
 
 /** La AREDL solo le muestra los envíos pendientes y rechazados a su dueño: hace falta una clave suya. */
-export function SubmissionsDialog({ userId, entries, lists, records, complete, disabled, onLoad, onAdd }: Props) {
+export function SubmissionsDialog({ entries, lists, records, complete, disabled, onLoad, onAdd }: Props) {
   const source = useRecordSource();
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
@@ -86,7 +85,7 @@ export function SubmissionsDialog({ userId, entries, lists, records, complete, d
     setLoading(true);
     setProblem("");
     try {
-      const submissions = await source.fetchSubmissions(userId, key);
+      const submissions = await source.fetchSubmissions(key);
       if (submissions) {
         onLoad(submissions);
         setAskKey(false);
@@ -124,7 +123,8 @@ export function SubmissionsDialog({ userId, entries, lists, records, complete, d
         <li>Entra en <a href="https://aredl.net" target="_blank" rel="noreferrer">aredl.net</a> y crea una API key en los ajustes de tu cuenta, con la duración más corta que te deje.</li>
         <li>Pégala aquí abajo.</li>
       </ol>
-      <p>Esa clave da acceso a tu cuenta de la AREDL. Se usa una sola vez, desde este navegador: no se guarda ni pasa por nuestro servidor. Para actualizar los estados más adelante, repite estos pasos.</p>
+      <p>Esa clave da acceso a tu cuenta de la AREDL. Se usa una sola vez, desde este navegador: no se guarda ni pasa por nuestro servidor. Por eso los estados no se actualizan solos: para ponerlos al día, repite estos pasos.</p>
+      <p>Los estados se guardan en tu cuenta.</p>
       <form onSubmit={submit}>
         <label>API key <input name="key" type="password" autoComplete="off" required /></label>
         {problem && <p className="alert" role="alert">{problem}</p>}

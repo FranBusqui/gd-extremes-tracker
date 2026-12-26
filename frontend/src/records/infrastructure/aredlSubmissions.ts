@@ -4,16 +4,10 @@ import { getJson, HttpError } from "../../shared/infrastructure/http";
 import type { RecordStatus, Submission } from "../domain/records";
 
 const URL = "https://api.aredl.net/v2/api/aredl/submissions/@me";
-const KEY = "submissions";
 
 interface ApiPage {
   pages: number;
   data: { level: { id: string }; status: string; reviewer_notes?: string | null; video_url: string; created_at: string }[];
-}
-
-interface Saved {
-  userId: string;
-  submissions: Submission[];
 }
 
 const STATUS: Record<string, RecordStatus> = {
@@ -22,7 +16,7 @@ const STATUS: Record<string, RecordStatus> = {
 };
 
 /** null: la AREDL no aceptó la clave. La clave va directo a la AREDL y no se guarda. */
-export async function fetchSubmissions(userId: string, apiKey: string): Promise<Submission[] | null> {
+export async function fetchSubmissions(apiKey: string): Promise<Submission[] | null> {
   const submissions: Submission[] = [];
   try {
     for (let page = 1, pages = 1; page <= pages; page++) {
@@ -41,14 +35,5 @@ export async function fetchSubmissions(userId: string, apiKey: string): Promise<
     if (err instanceof HttpError && (err.status === 401 || err.status === 403)) return null;
     throw err;
   }
-  localStorage.setItem(KEY, JSON.stringify({ userId, submissions } satisfies Saved));
   return submissions;
 }
-
-/** Los de la última consulta en este navegador, o null si ese usuario no hizo ninguna. */
-export function savedSubmissions(userId: string): Submission[] | null {
-  const saved = JSON.parse(localStorage.getItem(KEY) ?? "null") as Saved | null;
-  return saved?.userId === userId ? saved.submissions : null;
-}
-
-export const forgetSubmissions = () => localStorage.removeItem(KEY);

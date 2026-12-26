@@ -22,6 +22,13 @@ export interface Submission {
   date: string | null;
 }
 
+/** Los envíos como estaban la última vez que su dueño los consultó. */
+export interface SavedSubmissions {
+  submissions: Submission[];
+  /** Fecha y hora ISO. */
+  updatedAt: string;
+}
+
 /** Por id del nivel en la AREDL. */
 export type Records = Map<string, Omit<Submission, "level">>;
 

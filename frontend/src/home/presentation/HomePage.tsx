@@ -19,7 +19,7 @@ export function HomePage({ session: { user, loginAvailable }, notice }: Props) {
   const tracker = useTracker();
   const entries = useEntries();
   const { lists, status, setStatus } = useLists();
-  const { records, complete, setSubmissions } = useRecords(user?.id, lists);
+  const { records, checkedAt, setSaved } = useRecords(user?.id, lists);
 
   async function recordPositionThen(name: string, date: string) {
     const result = await tracker.recordPositionThen(name, date, lists);
@@ -41,7 +41,7 @@ export function HomePage({ session: { user, loginAvailable }, notice }: Props) {
           {!user && loginAvailable && <p>Entra con Discord para guardar tu lista en tu cuenta e importar tus niveles de la AREDL.</p>}
         </div>
         <div className="actions">
-          {user && <ImportActions user={user} lists={lists} setStatus={setStatus} records={records ?? null} recordsComplete={complete} onSubmissions={setSubmissions} />}
+          {user && <ImportActions lists={lists} setStatus={setStatus} records={records ?? null} recordsComplete={checkedAt !== null} onSubmissions={setSaved} />}
           <Backup entries={entries} />
         </div>
       </header>
@@ -49,7 +49,7 @@ export function HomePage({ session: { user, loginAvailable }, notice }: Props) {
       <ProblemAlert />
       <AddForm lists={lists} onDate={recordPositionThen} />
       <p id="status" role="status">{status}</p>
-      <EntriesTable entries={entries} lists={lists} onDate={recordPositionThen} records={records} recordsComplete={complete} />
+      <EntriesTable entries={entries} lists={lists} onDate={recordPositionThen} records={records} recordsComplete={checkedAt !== null} />
     </main>
   );
 }
