@@ -4,11 +4,24 @@ import { useLists } from "../../levels/presentation/useLists";
 import { EntriesTable } from "../../list/presentation/EntriesTable";
 import { OrderList } from "../../list/presentation/OrderList";
 import { QualityTable } from "../../quality/presentation/QualityTable";
-import { Stats, Summary } from "../../stats/presentation/Stats";
+import { average } from "../../stats/domain/stats";
+import { Stats } from "../../stats/presentation/Stats";
 import type { Profile } from "../application/ports";
+import { Highlights } from "./Highlights";
 
 /** Cada vista por su nombre en la dirección: ?perfil=<id>&calidad. La lista no lleva nombre. */
 const VIEWS = { "": "Lista", dificultad: "Dificultad", estadisticas: "Estadísticas", calidad: "Calidad", pendientes: "Pendientes" };
+
+/** "59 extremes completados, 120.000 intentos, enjoyment promedio de 74". Lo que no se anotó no aparece. */
+function describe({ entries }: Profile) {
+  const attempts = entries.reduce((sum, e) => sum + (e.attempts ?? 0), 0);
+  const enjoyment = average(entries.map(e => e.enjoyment));
+  return [
+    `${entries.length} ${entries.length === 1 ? "extreme completado" : "extremes completados"}`,
+    attempts > 0 && `${attempts.toLocaleString("es")} intentos`,
+    enjoyment !== null && `enjoyment promedio de ${enjoyment.toLocaleString("es", { maximumFractionDigits: 1 })}`,
+  ].filter(Boolean).join(", ");
+}
 
 interface Props {
   id: string;
@@ -20,7 +33,7 @@ interface Props {
 export function ProfilePage({ id, query, loading }: Props) {
   const view = Object.keys(VIEWS).find(name => query.has(name)) ?? "";
   const profile = use(loading);
-  const { lists, status } = useLists();
+  const { lists, loading: listsLoading, status } = useLists();
 
   return (
     <main className={["dificultad", "calidad", "pendientes"].includes(view) ? "narrow" : undefined}>
@@ -30,7 +43,10 @@ export function ProfilePage({ id, query, loading }: Props) {
       {profile && <>
         <header className="profile">
           {profile.avatarUrl && <img className="avatar" src={profile.avatarUrl} alt="" />}
-          <h1>{profile.name}</h1>
+          <div>
+            <h1>{profile.name}</h1>
+            <p>{describe(profile)}</p>
+          </div>
         </header>
         <nav className="views" aria-label="Partes del perfil">
           {Object.entries(VIEWS).map(([name, label]) => (
@@ -45,7 +61,7 @@ export function ProfilePage({ id, query, loading }: Props) {
         {view === "calidad" && <QualityTable entries={profile.entries} lists={lists} readOnly />}
         {view === "pendientes" && <GoalsTable goals={profile.goals} lists={lists} readOnly />}
         {view === "" && <>
-          <Summary entries={profile.entries} lists={lists} />
+          {listsLoading && profile.entries.length > 0 ? <div className="highlights" /> : <Highlights profile={profile} lists={lists} />}
           <EntriesTable entries={profile.entries} lists={lists} readOnly />
         </>}
       </>}

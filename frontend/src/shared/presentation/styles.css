@@ -60,7 +60,7 @@ h1 { margin: 0; font-size: 2.2rem; line-height: 1.1; }
 p { margin: 4px 0 0; color: var(--muted); }
 input, button, select { font: inherit; color: inherit; border-radius: 6px; }
 /* Lilita One para títulos, niveles, puestos y botones; tiene un solo grosor. Lo demás, en Rubik. */
-h1, h2, h3, button, .menu nav, .views, .rank, .name, .order .title { font-family: "Lilita One", Rubik, sans-serif; font-weight: 400; letter-spacing: .01em; }
+h1, h2, h3, button, .menu nav, .views, .rank, .name, .order .title, .highlights .title { font-family: "Lilita One", Rubik, sans-serif; font-weight: 400; letter-spacing: .01em; }
 th button, .name > :not(.title, .edit), .order small { font-family: Rubik, sans-serif; letter-spacing: 0; }
 input, select { background: var(--bg); border: 1px solid var(--line); padding: 8px 10px; }
 button { background: none; border: 1px solid var(--line); padding: 8px 14px; cursor: pointer; }
@@ -139,11 +139,32 @@ main.narrow { max-width: 860px; }
 button:disabled { opacity: .5; cursor: default; }
 .profile { justify-content: start; align-items: center; }
 .profile .avatar { width: 72px; height: 72px; }
+.profile h1 { font-size: clamp(2rem, 6vw, 2.8rem); overflow-wrap: anywhere; }
 /* Bloques, como las secciones del menú. */
 .views { display: flex; flex-wrap: wrap; gap: 6px; }
 .views a { padding: 6px 12px; border: 2px solid transparent; background: var(--panel); color: inherit; text-decoration: none; }
 .views a:hover { border-color: var(--line); }
 .views [aria-current] { background: #0a1130; border-color: #fff; color: #fff; }
+/* Lo destacado de un perfil. Lo más grande es el nivel más difícil. */
+.highlights { display: flex; flex-wrap: wrap; gap: 28px 40px; margin-bottom: 32px; padding: 20px 24px 24px; background: var(--panel); border-radius: 10px; }
+.highlights h2 { margin: 0 0 4px; font-size: 1rem; color: var(--muted); }
+.highlights .title { margin: 0; color: var(--ink); font-size: 1.5rem; line-height: 1.2; overflow-wrap: anywhere; }
+.highlights .facts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 6px 0 14px; }
+.highlights a { color: var(--accent); }
+.highlights .progress { position: relative; left: 0; width: 100%; }
+/* Mientras llegan las listas guarda el lugar, para que lo de abajo no salte. */
+.highlights:empty { min-height: 320px; }
+@media (max-width: 700px) { .highlights:empty { min-height: 480px; } }
+.hardest { flex: 3 1 340px; }
+.hardest .title { font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.05; }
+.hardest .progress { height: 20px; border-radius: 10px; }
+.hardest .progress b { top: 27px; font-size: .9rem; }
+.playing { flex: 1 1 260px; align-self: end; }
+.tiers { flex: 1 0 100%; }
+.tier-strip { display: flex; gap: 2px; height: 24px; margin: 10px 0 12px; border-radius: 6px; overflow: hidden; background: var(--track-edge); border: 2px solid var(--track-edge); }
+.tier-strip span { flex-basis: 0; min-width: 3px; background: var(--tier); box-shadow: inset 0 0 0 1px #fff3; }
+.tier-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; font-size: .9rem; }
+.tier-legend span { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 3px; background: var(--tier); box-shadow: inset 0 0 0 1px var(--muted); }
 .stats { display: flex; flex-wrap: wrap; gap: 16px 40px; margin: 0 0 24px; }
 .stats dt { font-size: .875rem; color: var(--muted); }
 .stats dd { margin: 0; font-size: 1.5rem; }
