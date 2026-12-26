@@ -7,6 +7,7 @@ import type { Records } from "../../records/domain/records";
 import { RECORD_LABELS, RecordBadge } from "../../records/presentation/RecordBadge";
 import { GD_RELEASE, today } from "../../shared/domain/dates";
 import { CellInput } from "../../shared/presentation/CellInput";
+import { ask } from "../../shared/presentation/dialogs";
 import { byAredl, type Entry } from "../domain/entries";
 import { useTracker } from "./TrackerContext";
 
@@ -158,7 +159,9 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
                 {!readOnly && <td>
                   <button
                     className="del" aria-label={`Quitar ${name}`}
-                    onClick={() => confirm(`¿Quitar ${name} de tu lista?`) && tracker.removeEntry(name)}
+                    onClick={async () => {
+                      if (await ask(`¿Quitar ${name} de tu lista?`, "Quitar", "Se borra todo lo que anotaste de este nivel. No se puede deshacer.")) tracker.removeEntry(name);
+                    }}
                   >
                     Quitar
                   </button>
