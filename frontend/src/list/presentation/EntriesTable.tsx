@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { AREDL_START, estimatePosition, findLevel, type Level, type Lists } from "../../levels/domain/levels";
 import { useLevels } from "../../levels/presentation/LevelsContext";
+import { position, positions } from "../../levels/presentation/position";
 import { ProgressBar } from "../../levels/presentation/ProgressBar";
 import { TierBadge } from "../../levels/presentation/TierBadge";
 import { tierRank, tierStyle } from "../../levels/presentation/tiers";
@@ -68,8 +69,6 @@ function compare(a: Row, b: Row, { value, descending }: Column) {
   if (x == null || y == null) return Number(x == null) - Number(y == null);
   return (x < y ? -1 : x > y ? 1 : 0) * (descending ? -1 : 1);
 }
-
-const position = (level: Level) => (level.legacy ? "Legacy" : `${level.unratedBy === undefined ? "" : "Rated+ "}#${level.position}`);
 
 function PositionCell({ level, missing }: { level?: Level; missing: string }) {
   const unrated = level?.unratedBy !== undefined;
@@ -142,7 +141,7 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
                 <td className="name">
                   <span className="title">{name}</span>
                   <div className="short">
-                    {[row.aredl && `AREDL ${position(row.aredl)}`, row.pointercrate && `${row.pointercrate.unratedBy === undefined ? "Pointercrate " : ""}${position(row.pointercrate)}`].filter(Boolean).join(", ")}
+                    {positions({ aredl, pointercrate }, entry)}
                     {entry.attempts !== null && <div>{entry.attempts.toLocaleString("es")} {entry.attempts === 1 ? "intento" : "intentos"}</div>}
                     {records && <div>Estado: <RecordBadge record={row.record} complete={recordsComplete} /></div>}
                   </div>

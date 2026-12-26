@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from "react";
-import { findLevel, type Lists } from "../../levels/domain/levels";
-import { TIERS, tierStyle } from "../../levels/presentation/tiers";
+import type { Lists } from "../../levels/domain/levels";
+import { tierStyle } from "../../levels/presentation/tiers";
 import type { Entry } from "../../list/domain/entries";
 import { average, byPeriod, calendar, distribution, hardest, record } from "../domain/stats";
+import { countTiers, tierColor } from "./TierStrip";
 
-const NO_TIER = "Sin tier";
 const ENJOYMENT = [90, 80, 70, 60, 50, 40, 30, 20, 10, 0];
 const WORST_FAIL = [95, 90, 85, 80, 70, 60, 50, 0]; // casi todos mueren cerca del final
 const MONTHS = Array.from({ length: 12 }, (_, i) => new Date(2000, i).toLocaleString("es", { month: "long" }));
@@ -30,7 +30,7 @@ function Bars({ title, bars, total, children }: { title: string; bars: Bar[]; to
           <li key={label} title={counted ? `${label}: ${count} de ${counted} (${Math.round(count / counted * 100)} %)` : undefined}>
             <span>{label}</span>
             <span className="track" aria-hidden="true">
-              {count > 0 && <span className="bar" style={{ ...(tier === NO_TIER ? { background: "var(--muted)" } : tierStyle(tier)), width: `${count / max * 100}%` }} />}
+              {count > 0 && <span className="bar" style={{ ...tierColor(tier), width: `${count / max * 100}%` }} />}
             </span>
             <span className="value">{count}</span>
             {detail !== undefined && <span className="detail">{detail}</span>}
@@ -90,10 +90,6 @@ function Charts({ entries, lists }: { entries: Entry[]; lists: Lists }) {
   const latestFirst = order.toReversed(); // para elegir uno, el actual a mano
   const year = years.has(chosenYear) ? chosenYear : latestFirst[0];
 
-  const tiers = Map.groupBy(entries, e => {
-    const tier = findLevel(aredl, e)?.tier;
-    return tier && tier in TIERS ? tier : NO_TIER;
-  });
   const period = (label: string, completed: Entry[] = []): Bar =>
     ({ label, count: completed.length, detail: hardest(completed, aredl)?.name ?? "" });
 
@@ -101,7 +97,7 @@ function Charts({ entries, lists }: { entries: Entry[]; lists: Lists }) {
     <div className="charts">
       {aredl.length > 0 && <Bars
         title="Por tier"
-        bars={[...Object.keys(TIERS), NO_TIER].filter(t => tiers.has(t)).map(t => ({ label: t, count: tiers.get(t)!.length, tier: t }))}
+        bars={countTiers(entries, aredl).map(({ tier, count }) => ({ label: tier, count, tier }))}
       />}
       <Bars title="Enjoyment" total={entries.length} bars={ranges(entries.map(e => e.enjoyment), ENJOYMENT)} />
       <Bars title="Worst fail (%)" total={entries.length} bars={ranges(entries.map(e => e.worstFail), WORST_FAIL)} />
