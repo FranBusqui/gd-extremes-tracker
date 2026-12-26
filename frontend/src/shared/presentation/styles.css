@@ -13,8 +13,11 @@
   --track: light-dark(#cdd7f5, #0a1130);
   --track-edge: light-dark(#33437f, #0a1130);
 }
+/* Van con la página, así se ven igual en todos los equipos y no se piden a otro sitio. */
+@font-face { font-family: "Lilita One"; src: url("fonts/lilita-one.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: Rubik; src: url("fonts/rubik.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 Rubik, "Segoe UI", system-ui, sans-serif; }
 main { max-width: 1480px; margin: 0 auto; padding: 32px 16px 64px; }
 html { scroll-padding-top: 72px; } /* que el menú fijo no tape lo que recibe el foco */
 /* El menú es el suelo del juego: bloques azules con la línea blanca. La sección actual es un bloque. */
@@ -56,6 +59,9 @@ header { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; justify-co
 h1 { margin: 0; font-size: 2.2rem; line-height: 1.1; }
 p { margin: 4px 0 0; color: var(--muted); }
 input, button, select { font: inherit; color: inherit; border-radius: 6px; }
+/* Lilita One para títulos, niveles, puestos y botones; tiene un solo grosor. Lo demás, en Rubik. */
+h1, h2, h3, button, .menu nav, .rank, .name, .order .title { font-family: "Lilita One", Rubik, sans-serif; font-weight: 400; letter-spacing: .01em; }
+th button, .name > *, .order small { font-family: Rubik, sans-serif; letter-spacing: 0; }
 input, select { background: var(--bg); border: 1px solid var(--line); padding: 8px 10px; }
 button { background: none; border: 1px solid var(--line); padding: 8px 14px; cursor: pointer; }
 button:hover { border-color: var(--ink); }
@@ -78,6 +84,7 @@ form button { background: var(--accent); border-color: var(--accent); color: var
 .scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
 table { width: 100%; min-width: 1420px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: 8px; text-align: center; white-space: nowrap; }
+th, .name { font-variant-numeric: normal; } /* las cifras parejas de Rubik también separan los paréntesis */
 th[data-sort=name], td.name { text-align: left; }
 tr + tr td { border-top: 1px solid var(--line); }
 thead { border-bottom: 1px solid var(--line); }
@@ -88,7 +95,7 @@ td input { width: 100px; border-color: color-mix(in srgb, var(--muted) 45%, tran
 td input[type=number] { appearance: textfield; }
 td input::-webkit-inner-spin-button { appearance: none; margin: 0; }
 td input:hover, td input:focus { border-color: var(--muted); }
-td input[type=date] { width: 150px; padding-right: 17px; }
+td input[type=date] { width: 158px; padding-right: 17px; }
 .rank { width: 84px; font-size: 1.5rem; }
 .name { width: 100%; white-space: normal; font-size: 1.1rem; }
 .name p { font-size: .875rem; overflow-wrap: anywhere; }
