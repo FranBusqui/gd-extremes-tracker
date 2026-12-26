@@ -145,17 +145,11 @@ test("rechaza listas inválidas sin tocar la guardada", async () => {
   assert.deepEqual((await app.inject({ url: "/api/list", cookies })).json(), { version: 1, entries: [entry("A")], goals: [] });
 });
 
-test("el perfil es privado hasta que su dueño lo publica, y no expone el ID de Discord", async () => {
+test("el perfil de cualquiera se ve sin sesión, y no expone el ID de Discord", async () => {
   const { cookies } = await login("fede");
   await app.inject({ method: "PUT", url: "/api/list", cookies, payload: { version: 0, entries: [entry("A")], goals: [goal("B")] } });
   const { id } = (await app.inject({ url: "/api/me", cookies })).json().user;
-  const profile = () => app.inject(`/api/profiles/${id}`);
-  const setPublic = (isPublic: boolean) => app.inject({ method: "PATCH", url: "/api/me", cookies, payload: { isPublic } });
-  assert.equal((await profile()).statusCode, 404);
-  assert.equal((await setPublic(true)).statusCode, 204);
-  assert.deepEqual((await profile()).json(), { name: "Usuario fede", avatarUrl: null, entries: [entry("A")], goals: [goal("B")] });
-  await setPublic(false);
-  assert.equal((await profile()).statusCode, 404);
+  assert.deepEqual((await app.inject(`/api/profiles/${id}`)).json(), { name: "Usuario fede", avatarUrl: null, entries: [entry("A")], goals: [goal("B")] });
   assert.equal((await app.inject("/api/profiles/no-es-un-id")).statusCode, 400);
 });
 
@@ -171,7 +165,7 @@ test("eliminar la cuenta borra todo lo suyo, y nada de los demás", async () => 
   const payload = { version: 0, entries: [entry("A")], goals: [goal("B")] };
   for (const { cookies } of [phone, other]) await app.inject({ method: "PUT", url: "/api/list", cookies, payload });
   const { id } = (await app.inject({ url: "/api/me", cookies: phone.cookies })).json().user;
-  await app.inject({ method: "PATCH", url: "/api/me", cookies: phone.cookies, payload: { isPublic: true } });
+  assert.equal((await app.inject(`/api/profiles/${id}`)).statusCode, 200);
 
   assert.equal((await app.inject({ method: "DELETE", url: "/api/me" })).statusCode, 401);
   assert.equal((await app.inject({ method: "DELETE", url: "/api/me", cookies: phone.cookies })).statusCode, 204);
