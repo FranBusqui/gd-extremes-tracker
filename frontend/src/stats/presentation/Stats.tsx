@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { findLevel, type Lists } from "../../levels/domain/levels";
 import { TIERS, tierStyle } from "../../levels/presentation/tiers";
 import type { Entry } from "../../list/domain/entries";
-import { average, byPeriod, calendar, distribution, hardest } from "../domain/stats";
+import { average, byPeriod, calendar, distribution, hardest, record } from "../domain/stats";
 
 const NO_TIER = "Sin tier";
 const ENJOYMENT = [90, 80, 70, 60, 50, 40, 30, 20, 10, 0];
@@ -110,12 +110,36 @@ function Charts({ entries, lists }: { entries: Entry[]; lists: Lists }) {
           {order.map(y => <option key={y}>{y}</option>)}
         </select></label>
       </Bars>}
+      {order.length > 0 && <section>
+        <h2>Mayor y menor enjoyment de cada año</h2>
+        <table>
+          <thead><tr><th>Año</th><th>Mayor</th><th>Menor</th></tr></thead>
+          <tbody>
+            {order.map(y => (
+              <tr key={y}>
+                <th scope="row">{y}</th>
+                <td><RecordValue entries={years.get(y)!} field="enjoyment" pick={Math.max} /></td>
+                <td><RecordValue entries={years.get(y)!} field="enjoyment" pick={Math.min} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>}
       {year && <Calendar entries={entries} lists={lists} years={order} />}
     </div>
   );
 }
 
 const number = (n: number | null, digits = 0) => n?.toLocaleString("es", { maximumFractionDigits: digits }) ?? "—";
+
+/** Un récord con su nivel. Si empatan varios, el primero y cuántos más: los nombres, al pasar el mouse. */
+function RecordValue({ entries, field, pick }: { entries: Entry[]; field: "attempts" | "enjoyment" | "worstFail"; pick: typeof Math.max }) {
+  const [first, ...tied] = record(entries, field, pick);
+  if (!first) return "—";
+  return <span title={tied.length ? [first, ...tied].map(e => e.name).join(", ") : undefined}>
+    {number(first[field], 2)} ({first.name}{tied.length > 0 && ` y ${tied.length} más`})
+  </span>;
+}
 
 export function Summary({ entries, lists }: { entries: Entry[]; lists: Lists }) {
   const top = hardest(entries, lists.aredl);
@@ -130,15 +154,17 @@ export function Summary({ entries, lists }: { entries: Entry[]; lists: Lists }) 
 }
 
 export function Stats({ entries, lists }: { entries: Entry[]; lists: Lists }) {
-  const byAttempts = entries.filter(e => e.attempts !== null).sort((a, b) => a.attempts! - b.attempts!);
-  const record = (e: Entry | undefined) => (e ? `${number(e.attempts)} (${e.name})` : "—");
   return (
     <>
       <Summary entries={entries} lists={lists} />
       <dl className="stats">
-        <div><dt>Más intentos</dt><dd>{record(byAttempts.at(-1))}</dd></div>
-        <div><dt>Menos intentos</dt><dd>{record(byAttempts[0])}</dd></div>
+        <div><dt>Más intentos</dt><dd><RecordValue entries={entries} field="attempts" pick={Math.max} /></dd></div>
+        <div><dt>Menos intentos</dt><dd><RecordValue entries={entries} field="attempts" pick={Math.min} /></dd></div>
         <div><dt>Intentos promedio</dt><dd>{number(average(entries.map(e => e.attempts)))}</dd></div>
+        <div><dt>Mayor enjoyment</dt><dd><RecordValue entries={entries} field="enjoyment" pick={Math.max} /></dd></div>
+        <div><dt>Menor enjoyment</dt><dd><RecordValue entries={entries} field="enjoyment" pick={Math.min} /></dd></div>
+        <div><dt>Worst fail más alto</dt><dd><RecordValue entries={entries} field="worstFail" pick={Math.max} /></dd></div>
+        <div><dt>Worst fail más bajo</dt><dd><RecordValue entries={entries} field="worstFail" pick={Math.min} /></dd></div>
         <div><dt>Worst fail promedio</dt><dd>{number(average(entries.map(e => e.worstFail)), 1)}</dd></div>
       </dl>
       <Charts entries={entries} lists={lists} />

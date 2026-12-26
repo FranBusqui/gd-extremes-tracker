@@ -104,6 +104,9 @@ button:disabled { opacity: .5; cursor: default; }
 .charts section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
 .charts h2 { margin: 0 0 8px; font-size: 1.1rem; }
 .charts p { font-size: .875rem; }
+.charts table { min-width: 0; font-size: .875rem; }
+.charts tr + tr th { border-top: 1px solid var(--line); }
+.charts th, .charts td { padding: 6px 8px 6px 0; text-align: left; white-space: normal; }
 .charts label { display: flex; align-items: center; gap: 8px; }
 .bars { display: grid; grid-template-columns: max-content minmax(60px, 1fr) max-content fit-content(45%); gap: 6px 12px; margin: 12px 0 0; padding: 0; list-style: none; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .bars li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
