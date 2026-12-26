@@ -4,10 +4,8 @@ import type { AccountService, Session } from "../application/ports";
 
 export const httpAccount: AccountService = {
   session: () => getJson<Session>("/api/me"),
-  async logout() {
-    await send("POST", "/api/auth/logout");
-    forgetSubmissions();
-  },
+  // Los envíos guardados se quedan: llevan el id de su dueño y solo él los vuelve a ver al entrar.
+  logout: async () => void await send("POST", "/api/auth/logout"),
   async deleteAccount() {
     await send("DELETE", "/api/me");
     forgetSubmissions();
