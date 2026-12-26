@@ -188,7 +188,7 @@ button:disabled { opacity: .5; cursor: default; }
 .cards td input[type=number] { width: 88px; }
 .cards .progress-row td { grid-column: 1 / -1; padding-bottom: 20px; }
 .cards .progress { position: relative; left: 0; width: 100%; }
-.sort, .short, .edit { display: none; }
+.sort, .cards .short, .edit { display: none; }
 @container (max-width: 1280px) {
   .cards table { display: block; }
   .cards thead, .cards tr :is(td, th) { display: none; }
