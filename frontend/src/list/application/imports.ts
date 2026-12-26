@@ -32,7 +32,7 @@ export function createImports(tracker: List, levels: LevelSource, source: Record
       const existing = known.get(name.trim().toLowerCase());
       if (date) dates.set(existing ?? name, date);
       if (existing !== undefined) continue;
-      entries = insertAt(entries, { ...EMPTY, name, levelId, date, video }, lists.aredl);
+      entries = insertAt(entries, { ...EMPTY, name, levelId, date, video }, lists);
       known.set(name.trim().toLowerCase(), name);
       added++;
     }

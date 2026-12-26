@@ -23,11 +23,11 @@ export function createGoals(tracker: Pick<Tracker, "entries" | "goals" | "save">
     removeGoal: (name: string) => tracker.save(tracker.entries(), tracker.goals().filter(g => g.name !== name)),
 
     /** Pasa un pendiente a la lista con la fecha y el puesto de hoy. Sus intentos y su progreso los lleva settle. */
-    completeGoal({ name, levelId }: Goal, { aredl }: Lists) {
-      const level = findLevel(aredl, { name, levelId });
+    completeGoal({ name, levelId }: Goal, lists: Lists) {
+      const level = findLevel(lists.aredl, { name, levelId });
       tracker.save(insertAt(tracker.entries(), {
         ...EMPTY, name, levelId, date: today(), topThen: level && !level.legacy ? level.position : null,
-      }, aredl));
+      }, lists));
     },
   };
 }

@@ -31,9 +31,9 @@ export function createTracker(repository: EntryRepository, levels: LevelSource, 
     updateEntry,
 
     /** Un nivel que no está en ninguna lista solo se agrega con allowUnknown. */
-    addEntry(draft: Draft, { aredl, pointercrate }: Lists, allowUnknown = false) {
-      const ranked = findLevel(aredl, draft);
-      const level = ranked ?? findLevel(pointercrate, draft);
+    addEntry(draft: Draft, lists: Lists, allowUnknown = false) {
+      const ranked = findLevel(lists.aredl, draft);
+      const level = ranked ?? findLevel(lists.pointercrate, draft);
       const entry: Entry = {
         ...EMPTY,
         ...draft,
@@ -45,7 +45,7 @@ export function createTracker(repository: EntryRepository, levels: LevelSource, 
       const entries = repository.get();
       if (entries.some(e => same(e.name, entry.name))) return { result: "duplicate", name: entry.name } as const;
       if (!level && !allowUnknown) return { result: "unknown", name: entry.name } as const;
-      save(insertAt(entries, entry, aredl));
+      save(insertAt(entries, entry, lists));
       return { result: "added", name: entry.name } as const;
     },
 

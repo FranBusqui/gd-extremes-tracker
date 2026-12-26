@@ -65,6 +65,21 @@ export function distinctNames({ aredl, pointercrate }: Lists): Lists {
   };
 }
 
+/**
+ * Lugar de un nivel en la dificultad general: su puesto en la AREDL. Uno sin rate va justo antes del siguiente
+ * con rate de la Rated+, en el puesto que ese tiene en la AREDL. undefined: no se sabe.
+ */
+export function placeIn({ aredl, pointercrate }: Lists, level: { name: string; levelId?: number | null }) {
+  const ranked = findLevel(aredl, level);
+  if (ranked) return ranked.position;
+  const unrated = findLevel(pointercrate, level);
+  if (unrated?.unratedBy === undefined) return undefined;
+  // El puesto que tendría en la Demonlist: el de la Rated+ sin contar los sin rate de más arriba.
+  const place = unrated.position - pointercrate.filter(l => l.unratedBy !== undefined && l.position < unrated.position).length;
+  const next = pointercrate.find(l => l.unratedBy === undefined && l.position >= place && findLevel(aredl, l));
+  return next && findLevel(aredl, next)!.position - 0.5 + unrated.position / 1000; // la fracción ordena los sin rate seguidos
+}
+
 /** Puesto al terminar ese día (hora local). El historial va del más nuevo al más viejo. */
 export function positionAt(history: PositionChange[], date: string) {
   const end = new Date(`${date}T23:59:59.999`);

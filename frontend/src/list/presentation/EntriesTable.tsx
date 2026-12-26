@@ -26,7 +26,7 @@ interface Props {
 
 interface Row {
   entry: Entry;
-  /** Lugar entre los propios según la AREDL, desde 0. El orden personal está en OrderPage. */
+  /** Lugar entre los propios según la AREDL (byAredl), desde 0. El orden personal está en OrderPage. */
   index: number;
   aredl?: Level;
   pointercrate?: Level;
@@ -43,7 +43,7 @@ interface Column {
 }
 
 const COLUMNS = {
-  top: { label: "Top", title: "Orden de la AREDL entre tus niveles", value: r => r.index },
+  top: { label: "Top", title: "Orden de la AREDL entre tus niveles. Los que no tienen rate van en el lugar que les da la Rated+", value: r => r.index },
   name: { label: "Nivel", value: r => r.entry.name.toLowerCase() },
   tier: { label: "Tier", title: "Dificultad según la NLW", value: r => tierRank(r.aredl?.tier) },
   aredl: { label: "AREDL", value: r => r.aredl?.position },
@@ -83,7 +83,7 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
   const [sort, setSort] = useState<SortKey>("top");
   const [open, setOpen] = useState<string[]>([]);
 
-  const rows: Row[] = byAredl(entries, aredl)
+  const rows: Row[] = byAredl(entries, { aredl, pointercrate })
     .map((entry, index) => {
       const level = findLevel(aredl, entry);
       const estimate = level && entry.topThen === null && entry.date && entry.date < AREDL_START
