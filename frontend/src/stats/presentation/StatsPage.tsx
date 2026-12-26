@@ -8,7 +8,6 @@ export function StatsPage({ notice }: { notice: string }) {
   const { lists, status } = useLists();
   return (
     <main>
-      <a className="back" href={location.pathname}>Ir a mi lista</a>
       <header><h1>Mis estadísticas</h1></header>
       {notice && <p className="alert">{notice}</p>}
       <p id="status" role="status">{status}</p>

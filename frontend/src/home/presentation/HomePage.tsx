@@ -1,7 +1,6 @@
 import type { Session } from "../../account/application/ports";
 import { AccountBar } from "../../account/presentation/AccountBar";
 import { Backup } from "../../backup/presentation/Backup";
-import { useGoals } from "../../goals/presentation/GoalsContext";
 import { useLists } from "../../levels/presentation/useLists";
 import { AddForm } from "../../list/presentation/AddForm";
 import { EntriesTable } from "../../list/presentation/EntriesTable";
@@ -19,7 +18,6 @@ interface Props {
 export function HomePage({ session, notice }: Props) {
   const tracker = useTracker();
   const entries = useEntries();
-  const goals = useGoals();
   const { lists, status, setStatus } = useLists();
   const { records, complete, setSubmissions } = useRecords(session.user?.id, lists);
 
@@ -37,10 +35,8 @@ export function HomePage({ session, notice }: Props) {
       <header>
         <div>
           <h1>Mis extreme demons</h1>
-          <p id="count">
+          <p>
             {entries.length} {entries.length === 1 ? "completado" : "completados"}
-            {entries.length > 0 && <> · <a href="?estadisticas">Ver estadísticas</a> · <a href="?dificultad">Mi dificultad</a> · <a href="?calidad">Calidad</a></>}
-            {" · "}<a href="?pendientes">Pendientes{goals.length > 0 && ` (${goals.length})`}</a>
           </p>
         </div>
         <Backup entries={entries} />

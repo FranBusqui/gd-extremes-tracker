@@ -8,6 +8,7 @@ import { createGoals } from "./goals/application/goals";
 import { GoalsContext } from "./goals/presentation/GoalsContext";
 import { GoalsPage } from "./goals/presentation/GoalsPage";
 import { HomePage } from "./home/presentation/HomePage";
+import { Menu, MenuBar } from "./home/presentation/Menu";
 import { createLevels } from "./levels/application/levels";
 import { httpLevelSource } from "./levels/infrastructure/httpLevelSource";
 import { LevelsContext } from "./levels/presentation/LevelsContext";
@@ -93,6 +94,7 @@ function MyPages({ query }: { query: URLSearchParams }) {
   const { session, notice, list } = use(opened ??= openList());
   return (
     <ListProvider list={list}>
+      <Menu query={query} />
       {query.has("estadisticas") ? <StatsPage notice={notice} />
         : query.has("dificultad") ? <OrderPage notice={notice} />
         : query.has("pendientes") ? <GoalsPage notice={notice} />
@@ -123,7 +125,10 @@ function App() {
   useLayoutEffect(() => place.shown?.(), [place]);
 
   return place.profileId
-    ? <ListProvider list={profileList}><ProfilePage key={place.profileId} id={place.profileId} query={place.query} loading={place.profile} /></ListProvider>
+    ? <ListProvider list={profileList}>
+        <MenuBar><nav><a href={location.pathname}>Ir a mi lista</a></nav></MenuBar>
+        <ProfilePage key={place.profileId} id={place.profileId} query={place.query} loading={place.profile} />
+      </ListProvider>
     : <MyPages query={place.query} />;
 }
 

@@ -20,7 +20,6 @@ export function GoalsPage({ notice }: { notice: string }) {
 
   return (
     <main className="narrow">
-      <a className="back" href={location.pathname}>Ir a mi lista</a>
       <header>
         <div>
           <h1>Mis pendientes</h1>

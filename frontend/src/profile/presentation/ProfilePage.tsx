@@ -24,7 +24,6 @@ export function ProfilePage({ id, query, loading }: Props) {
 
   return (
     <main className={["dificultad", "calidad", "pendientes"].includes(view) ? "narrow" : undefined}>
-      <a className="back" href={location.pathname}>Ir a mi lista</a>
       {!profile && <p role="status">
         {profile === null ? "Este perfil no existe o es privado." : "No pude cargar el perfil. Recarga la página para reintentar."}
       </p>}

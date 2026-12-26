@@ -1,0 +1,31 @@
+import type { ReactNode } from "react";
+import { useGoals } from "../../goals/presentation/GoalsContext";
+
+/** Cada página propia por su nombre en la dirección. La lista no lleva nombre. */
+const PAGES = { "": "Mi lista", dificultad: "Mi dificultad", calidad: "Calidad", estadisticas: "Estadísticas", pendientes: "Pendientes" };
+
+/** La franja fija de arriba. En un perfil ajeno lleva solo la vuelta a la lista: las secciones de ese perfil van en su página. */
+export function MenuBar({ children }: { children: ReactNode }) {
+  return (
+    <div className="menu">
+      <a className="brand" href={location.pathname}><img src="cube.svg" alt="" />GD Extremes</a>
+      {children}
+    </div>
+  );
+}
+
+export function Menu({ query }: { query: URLSearchParams }) {
+  const goals = useGoals();
+  const page = Object.keys(PAGES).find(name => query.has(name)) ?? "";
+  return (
+    <MenuBar>
+      <nav aria-label="Secciones">
+        {Object.entries(PAGES).map(([name, label]) => (
+          <a key={name} href={name ? `?${name}` : location.pathname} aria-current={name === page ? "page" : undefined}>
+            {label}{name === "pendientes" && goals.length > 0 && ` (${goals.length})`}
+          </a>
+        ))}
+      </nav>
+    </MenuBar>
+  );
+}
