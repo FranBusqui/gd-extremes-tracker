@@ -72,14 +72,16 @@ label { display: grid; gap: 4px; font-size: .875rem; color: var(--muted); }
 label input { width: 100%; font-size: 1rem; color: var(--ink); }
 form button { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .combo { position: relative; }
+.with-unrated { position: absolute; top: 0; right: 0; display: flex; align-items: center; gap: 6px; }
+.with-unrated input { width: auto; }
 #levels { position: absolute; z-index: 1; inset: calc(100% + 4px) 0 auto; max-height: 320px; overflow-y: auto; margin: 0; padding: 4px; list-style: none; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 8px 24px #0004; }
-#levels li { display: flex; gap: 12px; padding: 6px 8px; border-radius: 4px; cursor: pointer; font-variant-numeric: tabular-nums; }
+#levels li { display: flex; gap: 12px; padding: 6px 8px; border-radius: 4px; cursor: pointer; }
 #levels li[hidden] { display: none; }
 #levels .legacy { align-items: center; color: var(--muted); cursor: default; }
 #levels .legacy::before, #levels .legacy::after { content: ""; flex: 1; border-top: 1px solid; }
 #levels [role=option]:hover { background: var(--bg); }
 #levels li[aria-selected=true] { background: var(--accent); color: var(--on-accent); }
-#levels span:first-child { min-width: 3.5em; opacity: .75; }
+#levels span:first-child { min-width: 3.5em; opacity: .75; font-variant-numeric: tabular-nums; }
 #status { min-height: 1.45em; margin: 12px 0; font-size: .875rem; }
 .scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
 table { width: 100%; min-width: 1420px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -128,6 +130,7 @@ main.narrow { max-width: 860px; }
 .total { font-size: 1.1rem; }
 .none { color: var(--muted); }
 #empty { padding: 32px 16px; margin: 0; text-align: center; background: var(--panel); border-radius: 10px; }
+@media (max-width: 1080px) { #add { grid-template-columns: 1fr 1fr; } #add .combo { grid-column: 1 / -1; } }
 @media (max-width: 800px) { form, form.short { grid-template-columns: 1fr 1fr; } .combo { grid-column: 1 / -1; } }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .alert { color: var(--danger); }

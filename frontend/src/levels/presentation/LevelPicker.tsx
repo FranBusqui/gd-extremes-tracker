@@ -14,15 +14,18 @@ const optionId = (level: Level) => `level-${level.id}`;
 export function LevelPicker({ value, onChange, lists: { aredl, pointercrate } }: Props) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  const [withUnrated, setWithUnrated] = useState(false);
   const list = useRef<HTMLUListElement>(null);
+  const input = useRef<HTMLInputElement>(null);
 
   const query = value.trim().toLowerCase();
   const matches = (level: Level) => level.name.toLowerCase().includes(query);
   const known = new Set(aredl.map(l => l.levelId));
   const ranked = open ? aredl.filter(l => !l.legacy && matches(l)) : [];
-  const onlyPointercrate = open ? pointercrate.filter(l => !known.has(l.levelId) && matches(l)) : [];
+  const unrated = open && withUnrated ? pointercrate.filter(l => l.unratedBy !== undefined && matches(l)) : [];
+  const onlyPointercrate = open ? pointercrate.filter(l => l.unratedBy === undefined && !known.has(l.levelId) && matches(l)) : [];
   const legacy = open ? aredl.filter(l => l.legacy && matches(l)) : [];
-  const options = [...ranked, ...onlyPointercrate, ...legacy];
+  const options = [...unrated, ...ranked, ...onlyPointercrate, ...legacy];
   const expanded = options.length > 0;
   const activeLevel = options[active];
   const activeId = activeLevel && optionId(activeLevel);
@@ -70,7 +73,7 @@ export function LevelPicker({ value, onChange, lists: { aredl, pointercrate } }:
       <label>
         Nivel{" "}
         <input
-          name="name" required maxLength={200} autoComplete="off" role="combobox"
+          ref={input} name="name" required maxLength={200} autoComplete="off" role="combobox"
           aria-expanded={expanded} aria-controls="levels" aria-autocomplete="list" aria-activedescendant={activeId}
           value={value}
           onChange={ev => { onChange(ev.target.value); toggle(true); }}
@@ -79,8 +82,20 @@ export function LevelPicker({ value, onChange, lists: { aredl, pointercrate } }:
           onKeyDown={onKeyDown}
         />
       </label>
+      {/* form="": así, vaciar el formulario al agregar un nivel no la desmarca. */}
+      <label className="with-unrated">
+        <input type="checkbox" form="" checked={withUnrated} onChange={ev => {
+          setWithUnrated(ev.target.checked);
+          input.current!.focus();
+          toggle(true);
+        }} />
+        Incluir sin rate (Rated+)
+      </label>
       {/* preventDefault: el campo conserva el foco al hacer clic en la lista */}
       <ul id="levels" ref={list} role="listbox" aria-label="Niveles" hidden={!expanded} onMouseDown={ev => ev.preventDefault()}>
+        {unrated.length > 0 && <li className="legacy" role="presentation">sin rate (Rated+)</li>}
+        {unrated.map(level => option(level, `#${level.position}`))}
+        {unrated.length > 0 && ranked.length > 0 && <li className="legacy" role="presentation">AREDL</li>}
         {ranked.map(level => option(level, `#${level.position}`))}
         {onlyPointercrate.map(level => option(level))}
         {legacy.length > 0 && <li className="legacy" role="presentation">legacy</li>}

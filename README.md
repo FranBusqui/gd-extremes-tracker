@@ -4,7 +4,7 @@ Página para llevar la cuenta de los extreme demons de Geometry Dash que complet
 
 También lleva tus pendientes: los niveles que estás jugando, con tu progreso, y los que quieres pasarte. Y un ranking por calidad, con tus puntajes de gameplay, decoración y canción.
 
-La lista se ordena por la AREDL, que es la dificultad general. En «Mi dificultad» cada uno ordena sus niveles según su opinión, y se ve en cuáles no coincide.
+La lista se ordena por la AREDL, que es la dificultad general. En «Mi dificultad» cada uno ordena sus niveles según su opinión, y se ve en cuáles no coincide. Los niveles que todavía no tienen rate en el juego se pueden agregar activando «Incluir sin rate (Rated+)» en el buscador.
 
 Con una cuenta (Discord) la lista se guarda en el servidor, se pueden importar los niveles que la AREDL ya te reconoce y se puede publicar un perfil, donde se ven la lista, la opinión de dificultad, las estadísticas, el ranking por calidad y los pendientes. Sin cuenta, la lista se guarda en el navegador.
 
