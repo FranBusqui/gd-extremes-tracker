@@ -124,7 +124,7 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
             return (
               <Fragment key={name}>
                 <tr style={tierStyle(row.aredl?.tier)}>
-                  <td className="rank" rowSpan={2}>{index + 1}</td>
+                  <td className="rank">{index + 1}</td>
                   <td className="name">
                     {name}
                     {entry.notes && <p>{entry.notes}</p>}
@@ -172,7 +172,7 @@ export function EntriesTable({ entries, lists: { aredl, pointercrate }, onDate, 
                   </td>}
                 </tr>
                 <tr className="progress-row" style={tierStyle(row.aredl?.tier)}>
-                  <td colSpan={columns.length - (readOnly ? 1 : 0)}><ProgressBar percent={entry.worstFail} completed /></td>
+                  <td colSpan={columns.length + (readOnly ? 0 : 1)}><ProgressBar percent={entry.worstFail} completed /></td>
                 </tr>
               </Fragment>
             );

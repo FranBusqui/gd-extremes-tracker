@@ -94,6 +94,7 @@ Dos reglas, que vigila una prueba en cada proyecto (`architecture.test.ts`):
 | Una columna de la tabla | `frontend/src/list/presentation/EntriesTable.tsx` |
 | La opinión de dificultad («Mi dificultad») | `frontend/src/list/presentation/OrderList.tsx` |
 | Cómo se pasa de una página a otra sin recargar | `frontend/src/main.tsx` |
+| La barra de progreso de cada nivel | `frontend/src/levels/presentation/ProgressBar.tsx` |
 | Los pendientes | `frontend/src/goals/` |
 | Cuánto pesa cada puntaje de calidad | `frontend/src/quality/domain/quality.ts` |
 | El perfil público | `frontend/src/profile/presentation/ProfilePage.tsx` |

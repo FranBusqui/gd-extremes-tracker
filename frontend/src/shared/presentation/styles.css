@@ -130,7 +130,7 @@ button:disabled { opacity: .5; cursor: default; }
 /* La fila de la barra va debajo de la del nivel. Con barra, la fila no se tiñe: el color lo lleva ella. */
 .played #rows td { background: none; }
 .played #rows td:first-child { border-left: 0; }
-.played #rows .progress-row td { border-top: 0; padding: 0 12px 14px 8px; }
+.played #rows .progress-row td { border-top: 0; padding: 0 12px 14px; }
 /* Fija al deslizar la tabla de costado: en el celular se ve entera. 100cqw es el ancho visible (.played). */
 .played { container-type: inline-size; }
 .progress { position: sticky; left: 12px; width: min(100%, 100cqw - 24px); height: 12px; border-radius: 6px; background: var(--track); box-shadow: 0 0 0 2px var(--track-edge); }
